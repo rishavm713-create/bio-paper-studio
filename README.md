@@ -53,6 +53,9 @@ This is the report for the question in the picture:
 **Proofread one**<br>
 Paste the paper with its key, or attach the PDF, the Word solutions and the Excel key together. You get a short table of the real errors with the smallest fix, and one plain paragraph on each: what is wrong and what a student could argue.
 
+**Proofread in any Claude chat, nothing to install**<br>
+Paste one line once, then only your papers: [PROOFREAD.md](PROOFREAD.md).
+
 **Make a question trickier**<br>
 Two versions, one with new options and one with a new situation, and the trap in each.
 

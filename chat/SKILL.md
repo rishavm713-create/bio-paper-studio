@@ -284,6 +284,16 @@ Mock no. | Question no. | Change made | Reason | Proof (NCERT)
 - If the user gave a Google Sheet link and you have a tool that can edit it, add the rows below the last filled row and reply "Added" with the rows. Otherwise give only the table.
 - "Full tracker" means one table with the final changes of every mock in this chat. If you can make files, also give it as an Excel file made from a copy of `Mock-Error-Tracker.xlsx` in this skill's folder, which has the same five columns.
 
+## 6c. The workflow runs by itself
+
+A pasted or attached paper is the whole request. Start at section 6 at once, every time. The user never has to repeat an instruction, remember a step or paste a prompt, and you never ask them to.
+
+**Short replies only when they ask.** The full reply is the default for every paper, also when they paste several in a row. Only when they ask for it ("short replies", "only the errors", "skip the videos"):
+
+- Check every question exactly as in section 6. Only the reply gets shorter.
+- Leave out what they said. If they only said "short", leave out the videos, the level count and the sheet question.
+- Go back to the full reply when they say so. If they ask for something you left out, give it at once.
+
 ## 7. Reply
 
 The reply is all the user sees, so send only the finished result: no steps, no working, no question text.

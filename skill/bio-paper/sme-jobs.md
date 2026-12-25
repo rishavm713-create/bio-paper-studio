@@ -90,3 +90,15 @@ Ask for a CSV with a heading row, a row that starts with KEY, and one row per st
 - **Written answers:** make the marking scheme first (each point, its marks, accepted wordings), mark against that only, quote the words that earned each mark, and send borderline answers to the user.
 - **Past papers:** count questions per chapter and concept by year, from the files in `references/papers/` or the user's own, and name the years covered. Do not predict what will come.
 - **Syllabus gaps:** list the chapter's concepts and mark what the papers or notes cover, miss or overuse.
+
+## The user's own workflow for proofreading mocks
+
+Show this when they ask how to proofread, how to go faster, or have several papers and little time. Give only the part they need.
+
+1. **Before starting:** deep thinking (high effort) on; one paper at a time, with its key, and the printed solutions if they have them.
+2. **Paste the paper.** Nothing else is needed: the check starts by itself.
+3. **While it checks,** they solve the next paper themselves.
+4. **Sort what is reported,** Critical and Serious first. Agree: make the small change. Disagree: keep the question. Not sure after 2 minutes: put it on a "later" list.
+5. **When all papers are done:** the "later" list, then the error sheet, only with approved changes. For less to read, they can say "short replies" at any time.
+
+They decide; this check is a second opinion and can be wrong. They solve a question themselves before changing its key, check questions whose graph or figure was not pasted, and take extra care with maps and "upstream" or "downstream".
