@@ -3,7 +3,7 @@
 
     cli.py generate --exam IAT --type Mock --level Mixed [--count 15] [--chapters "A; B"] [--format pdf|tex|both]
                     [--student] [--notes "..."] [--source chapter.pdf]
-    cli.py proofread --file paper.pdf
+    cli.py proofread --file paper.pdf [--notes "major errors only"]
     cli.py wait JOB      waits up to 9 minutes, then prints the state; run it again while it says "running"
 
 The first two start a job in the background and print its id.
@@ -71,6 +71,7 @@ def run(jid, kind, d):
 
 def start(kind, d):
     os.makedirs(RUNS, exist_ok=True)
+    app.updater.update(daily=True)  # the job below runs in a new process, so it uses the new version
     jid = uuid.uuid4().hex[:10]
     save(jid, {"status": "running", "stage": "Starting", "parts": [], "files": [], "result": "", "start": time.time(),
                "kind": kind, "spec": d})
@@ -118,6 +119,7 @@ def main():
     g.add_argument("--source")
     r = sub.add_parser("proofread")
     r.add_argument("--file", required=True)
+    r.add_argument("--notes", default="")
     for name in ("wait", "_run"):
         sub.add_parser(name).add_argument("job")
     a = p.parse_args()
@@ -144,7 +146,7 @@ def main():
             sys.exit(str(e))
 
     if a.cmd == "proofread":
-        return start("proofread", {"path": upload(a.file)})
+        return start("proofread", {"path": upload(a.file), "notes": app.clean(a.notes, 1000)})
     count = a.count or (sum(x[3] for x in app.EXAMS[a.exam]["layout"]) if a.type == "Mock" else 15)
     if not 1 <= count <= 200:
         sys.exit("questions must be 1 to 200")

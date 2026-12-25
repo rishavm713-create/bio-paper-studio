@@ -12,6 +12,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import update as updater  # noqa: E402
 
 PORT = 8765
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -598,7 +599,17 @@ def extract_prompt(src, out):
             f"Save only the JSON to {out}. Reply with one line: number of questions found.")
 
 
-def chunk_prompt(src, cpath, out, allq):
+def her_instructions(notes):
+    return ("" if not notes else f"The teacher's instructions for this check: {notes}\nFollow them on what to check, what to leave out and "
+            "how strict to be. Still report every wrong key and every question with several or no correct options, and keep the output "
+            "format below.\n\n")
+
+
+def major_only(notes):
+    return bool(re.search(r"\bmajor\b", notes, re.I))
+
+
+def chunk_prompt(src, cpath, out, allq, notes=""):
     return (f"Follow the rules in {SKILL_MD}, section 6 'Proofread mode'. Do not ask questions.\n\n"
             f"{cpath} holds some questions copied from her paper (field \"no\" is her question number). The original "
             f"is: {src[:300]}. Check ONLY these questions, against NCERT 2026-27 and references/ (read the matching "
@@ -606,7 +617,7 @@ def chunk_prompt(src, cpath, out, allq):
             "her key; check every option for a second correct answer; check facts, numbers, scientific names and "
             "italics, units, wording (missing bold NOT/INCORRECT, double negatives, giveaways) and format. "
             "If a spelling or italics problem might be a copying slip, confirm it in the original before reporting.\n"
-            f"The other questions in the paper (to catch repeats): {allq[:6000]}\n\n"
+            f"The other questions in the paper (to catch repeats): {allq[:6000]}\n\n{her_instructions(notes)}"
             f'Save only a JSON list to {out}: [{{"q": "12", "type": "key|fact|spelling|language|format|repeat", '
             '"problem": "...", "fix": "...", "source": "NCERT XI Ch 8", "right": "C", "sure": true}]. '
             '"right" only for key problems (the correct answer). "sure": false when you are not certain. '
@@ -623,6 +634,7 @@ def proofread(jid, d):
     job = JOBS[jid]
     path = d.get("path")
     text = "" if path else d["text"][:60000]
+    notes = d.get("notes") or ""
     report = os.path.join(OUT, f"proofread-{time.strftime('%Y-%m-%d-%H%M%S')}.md")
 
     # 1. exact copy of her paper as JSON
@@ -639,7 +651,7 @@ def proofread(jid, d):
             qs = None
     if not qs:
         job["parts"][0]["status"] = "failed"
-        return proofread_single(job, path, text, report)
+        return proofread_single(job, path, text, report, notes)
     job["parts"][0]["status"] = "done"
     for i, q in enumerate(qs, 1):
         q["no"] = str(q.get("no") or i)
@@ -650,12 +662,14 @@ def proofread(jid, d):
     for w in load_render().check(paper):
         if "difficulty" in w or "no solution" in w:
             continue
+        if major_only(notes) and re.search(r"same question as|spread the answers|options, expected", w):
+            continue
         auto.append(re.sub(r"^Q(\d+)", lambda m: "Q" + nos[int(m.group(1)) - 1] if int(m.group(1)) <= len(nos) else m.group(0), w))
     import difflib
     texts = [" ".join(str(q.get("q", "")).lower().split()) for q in qs]
     for b in range(len(qs)):
         for a in range(b):
-            if len(texts[b]) > 40 and texts[a] != texts[b] and difflib.SequenceMatcher(None, texts[a], texts[b]).ratio() > 0.9:
+            if not major_only(notes) and len(texts[b]) > 40 and texts[a] != texts[b] and difflib.SequenceMatcher(None, texts[a], texts[b]).ratio() > 0.9:
                 auto.append(f"Q{nos[b]}: nearly the same question as Q{nos[a]}")
                 break
 
@@ -684,7 +698,7 @@ def proofread(jid, d):
         with scratch_dir() as s:
             cpath, out = os.path.join(s, f"chunk{i}.json"), os.path.join(s, f"rows{i}.json")
             write_json(cpath, c)
-            r, _ = run_claude(job, chunk_prompt(paper_source(path, text, s), cpath, out, allq), s, f"proof{i + 1}")
+            r, _ = run_claude(job, chunk_prompt(paper_source(path, text, s), cpath, out, allq, notes), s, f"proof{i + 1}")
             keep(i, out)
         job["parts"][i + 1]["status"] = "done" if r == 0 and i in found else "failed"
 
@@ -738,6 +752,8 @@ def proofread(jid, d):
     md += [f"| {cell(r['q'])} | {r['status']}{' (' + r['note'] + ')' if r.get('note') else ''} | {cell(r.get('type'))} | "
            f"{cell(r.get('problem'))} | {cell(r.get('fix'))}{' Right answer: ' + cell(r['right']) if r.get('right') else ''} | "
            f"{cell(r.get('source'))} |" for r in rows]
+    if notes:
+        md.insert(1, f"\n**Your instructions:** {notes}")
     if auto:
         md += ["", "**Automatic checks:**", ""] + [f"- {w}" for w in auto]
     cnt = {}
@@ -757,13 +773,14 @@ def proofread(jid, d):
                stage="Done" if ok else "Done, but some parts failed (see report)")
 
 
-def proofread_single(job, path, text, report):
+def proofread_single(job, path, text, report, notes=""):
     """Fallback when her paper could not be copied into JSON: one full pass."""
     job["stage"] = "Proofreading (single pass)"
     job["parts"].append({"label": "Proofreader", "status": "writing"})
     with scratch_dir() as s:
         out = os.path.join(s, "report.md")
         prompt = (f"Follow the rules in {SKILL_MD}, section 'Proofread mode'. Do not ask questions. {paper_source(path, text, s)}\n\n"
+                  + her_instructions(notes) +
                   "Solve every question yourself before comparing with her key, and check every option for a second correct answer. "
                   f"Reply only with the proofread table and the count line, in Markdown, and save the same report to {out}.")
         rc, res = run_claude(job, prompt, s, "proofread")
@@ -823,7 +840,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/auth":
             note = os.path.join(os.path.dirname(PINF), "note.txt")  # private dedication, never in the repo
             msg = open(note, encoding="utf-8-sig").read()[:300] if os.path.isfile(note) else ""
-            return self.send(200, {"set": os.path.isfile(PINF), "ok": self.authed(), "note": msg})
+            return self.send(200, {"set": os.path.isfile(PINF), "ok": self.authed(), "note": msg, "version": updater.version()})
         if not self.authed():
             return self.send(401, {"error": "locked"})
         if path == "/api/papers":
@@ -908,6 +925,7 @@ class H(BaseHTTPRequestHandler):
                     return self.send(400, {"error": str(e)})
             else:
                 d.pop("path", None)  # never take a file path from the request
+            d["notes"] = clean(d.get("notes", ""), 1000)
             target = proofread
         else:
             return self.send(404, {"error": "unknown"})
@@ -924,6 +942,8 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if os.environ.get("BPS_UPDATED") != "1" and updater.update():  # start again so the new version is the one running
+        sys.exit(subprocess.call([PY, os.path.abspath(__file__)], env={**os.environ, "BPS_UPDATED": "1"}))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(MY_STYLE, exist_ok=True)
     os.chmod(OUT, 0o700)

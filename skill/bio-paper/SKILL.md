@@ -20,11 +20,11 @@ If `app/cli.py` exists in this skill's folder and you can run commands, do not w
 ```bash
 python3 ~/.claude/skills/paper-studio/app/cli.py generate --exam "IAT" --type Mock --level Mixed --count 15 --format pdf
 python3 ~/.claude/skills/paper-studio/app/cli.py generate --exam "NEET" --type DPP --level Hard --count 20 --chapters "Chapter one; Chapter two" --format both --student
-python3 ~/.claude/skills/paper-studio/app/cli.py proofread --file "/full/path/paper.pdf"
+python3 ~/.claude/skills/paper-studio/app/cli.py proofread --file "/full/path/paper.pdf" --notes "major errors only"
 python3 ~/.claude/skills/paper-studio/app/cli.py wait JOB
 ```
 
-`generate` and `proofread` print `JOB <id>` and return at once. Then run `wait <id>` with a 600000 ms timeout, and again for as long as it prints `STATUS running`. `--student` also makes the copy without answers. `--source` takes the teacher's own chapter file, `--notes` any extra request. If the answer key is a separate file, first put the paper and key together in one text file and proofread that.
+`generate` and `proofread` print `JOB <id>` and return at once. Then run `wait <id>` with a 600000 ms timeout, and again for as long as it prints `STATUS running`. `--student` also makes the copy without answers. `--source` takes the teacher's own chapter file, `--notes` any extra request or proofreading instruction, in the user's words. If the answer key is a separate file, first put the paper and key together in one text file and proofread that.
 
 When it prints `STATUS done`: for a paper, reply as in section 7 with the FILE paths. For a proofread, read the report file and reply with its table (for major errors only, keep just wrong keys, several or no correct options, and fact or concept errors). If it prints `NOT SIGNED IN` or cannot start, do the work yourself with the sections below and say in the reply that the separate second solver was not used.
 

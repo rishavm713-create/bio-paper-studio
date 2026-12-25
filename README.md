@@ -81,10 +81,17 @@ If you have never signed in to Claude Code, type `claude` in the terminal once a
 | LaTeX | Make a NEST mock and give me PDF and LaTeX |
 | A full proofread | Proofread this paper (attach it) |
 | Only the costly mistakes | Proofread this, major errors only |
+| A check your way | Proofread this, ignore spelling and look hard at questions 5 to 10 |
 
-**In the app.** Double-click **Paper Studio** on the Desktop, set a PIN the first time, and pick the options by clicking. Papers are saved in the `BioPapers` folder in your home folder.
+**In the app.** Double-click **Paper Studio** on the Desktop, set a PIN the first time, and pick the options by clicking. The **Proofread** tab has a box for your own instructions. Papers are saved in the `BioPapers` folder in your home folder.
 
 A long paper can take several minutes, because every question is written, solved again and reviewed.
+
+## Automatic updates
+
+The app checks this repository for a new release each time it opens, installs it, and then starts. Using the skill in Claude Code checks at most once a day. Your papers, PIN, preferences, NCERT chapters and past papers are left alone. If you are offline or the download fails its checks, you keep the version you have.
+
+Version 1.5 and older cannot update themselves: run the install line once more to get 1.6. To turn updates off, set `BIO_NO_UPDATE=1`.
 
 ## How answers are checked
 
@@ -126,6 +133,7 @@ No code changes: the app builds its exam list, subjects and chapters from data f
 ## Privacy
 
 - The app listens only on your own computer and is locked with your PIN.
+- When it checks for updates, the app contacts GitHub. It sends nothing about you or your papers.
 - Finished papers stay in your `BioPapers` folder.
 - Papers and files you upload are sent to Claude through your own account, so check your institute's rules before uploading its papers.
 
@@ -140,7 +148,7 @@ No code changes: the app builds its exam list, subjects and chapters from data f
 | Mac says the app can't be opened | Right-click the icon, then **Open**, then **Open**. |
 | Forgot your PIN | Delete `.config/bio-paper/pin` in your home folder and set a new one. |
 | You want a stronger model | Set `BIO_MODEL=opus` before starting the app. It uses more of your Claude plan. |
-| You want the latest version | Run the install line again. Your papers and PIN are kept. |
+| The app did not update | Close every Paper Studio window and open it again, or run the install line. Your papers and PIN are kept. |
 
 ## Contribute
 

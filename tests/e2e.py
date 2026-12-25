@@ -52,7 +52,7 @@ class Fake(BaseHTTPRequestHandler):
                 if c.get("type") == "tool_result":
                     results.append(c)
         job = reply_for("\n".join(texts))
-        CALLS.append({"path": job and job[0], "results": results})
+        CALLS.append({"path": job and job[0], "results": results, "text": "\n".join(texts)})
         if job and not results and body.get("tools"):
             block = {"type": "tool_use", "id": "toolu_1", "name": "Write", "input": {}}
             delta = {"type": "input_json_delta", "partial_json": json.dumps({"file_path": job[0], "content": job[1]})}
@@ -135,13 +135,17 @@ with zipfile.ZipFile(b, "w") as z:
                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>'
                '1. Powerhouse of the cell? (A) Nucleus (B) Mitochondria (C) Ribosome (D) Golgi. Ans: A'
                '</w:t></w:r></w:p></w:body></w:document>')
-run("/api/proofread", {"filename": "my paper.docx", "filedata": "data:x;base64," + base64.b64encode(b.getvalue()).decode()})
+MARK = "major errors only, look hard at Q1"
+run("/api/proofread", {"notes": MARK, "filename": "my paper.docx", "filedata": "data:x;base64," + base64.b64encode(b.getvalue()).decode()})
 report = max((os.path.join(app.OUT, n) for n in os.listdir(app.OUT) if n.startswith("proofread-") and n.endswith(".md")),
              key=os.path.getmtime)
 with open(report, encoding="utf-8") as f:
     text = f.read()
 print(text[:900])
 assert "Confirmed" in text, "the wrong key was not reported"
+assert MARK in text, "the instructions are not in the report"
+seen = [c["text"] for c in CALLS if MARK in c["text"]]
+assert seen and all("Save only a JSON list" in t for t in seen), "instructions must reach the proofreaders, and never the blind solver"
 
 # the background skill's command line: same engine, then a detached start and wait
 sys.modules["server"] = app
@@ -162,6 +166,7 @@ for argv in (["generate", "--exam", exam], ["proofread", "--file", paper]):
     cli.show("test" + kind)
     assert job["status"] == "done" and all(p["status"] == "done" for p in job["parts"]), job
 env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_")}
+env["BIO_NO_UPDATE"] = "1"
 env["PATH"] = ""  # no Claude to be found: the detached job must still start, fail cleanly and report
 env["USERPROFILE"] = env["HOME"] = os.path.join(app.OUT, "nohome")
 os.makedirs(env["HOME"], exist_ok=True)
@@ -173,4 +178,53 @@ t0 = time.time()
 out = subprocess.run(c + ["wait", out.stdout.split()[1]], env=env, capture_output=True, text=True, timeout=200)
 print(out.stdout, out.stderr)
 assert out.stdout.startswith("STATUS error") and time.time() - t0 < 110, "detached job did not report"
+
+# automatic update, from a made-up release
+import hashlib, shutil, tempfile
+up = app.updater
+copy = os.path.join(tempfile.mkdtemp(), "paper studio")
+shutil.copytree(skill, copy)
+keep = os.path.join(copy, "references", "ncert", "mine.md")
+os.makedirs(os.path.dirname(keep), exist_ok=True)
+with open(keep, "w") as f:
+    f.write("my chapter")
+now = up.version(skill)
+
+
+def release(ver, broken=False):
+    m = io.BytesIO()
+    with zipfile.ZipFile(m, "w") as z:
+        for root, _, names in os.walk(skill):
+            for n in names:
+                rel = os.path.relpath(os.path.join(root, n), skill).replace(os.sep, "/")
+                if "__pycache__" in rel or rel.startswith((".", "references/raw")):
+                    continue
+                with open(os.path.join(root, n), "rb") as f:
+                    d = f.read()
+                d = ver.encode() if rel == "VERSION" else d + b"\n# new" if rel == "render.py" else d
+                if broken and rel == "app/server.py":
+                    d = b"def ("
+                z.writestr("BioPaperStudio/" + ("" if rel.startswith("references/") else "skill/bio-paper/") + rel, d)
+        z.writestr("BioPaperStudio/references/ncert/mine.md", "overwritten")
+    return m.getvalue()
+
+
+def offer(ver, data, sha=None):
+    up.app_open = lambda: False
+    up.latest = lambda: (ver, "x", sha or hashlib.sha256(data).hexdigest())
+    up.get = lambda *a: data
+    return up.update(copy)
+
+
+def read(*p):
+    with open(os.path.join(copy, *p), "rb") as f:
+        return f.read()
+
+
+assert offer("99.0", release("99.0"), "0" * 64) == "" and up.version(copy) == now, "damaged download was installed"
+assert offer("99.0", release("99.0", broken=True)) == "" and up.version(copy) == now, "broken update was installed"
+assert offer("0.1", release("0.1")) == "" and up.version(copy) == now, "went back to an older version"
+assert offer("99.0", release("99.0")) == "99.0" and up.version(copy) == "99.0" and read("render.py").endswith(b"# new")
+assert read("references", "ncert", "mine.md") == b"my chapter", "the user's chapter was replaced"
+print("update test ok")
 print("ALL PASSED")

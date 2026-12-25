@@ -41,7 +41,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}td,th{
 #lock input{width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:10px;margin:14px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 #lock button{width:100%;padding:10px;border:0;border-radius:8px;background:var(--acc);color:#04140c;font-weight:700;cursor:pointer}
 </style></head><body><div id="lock"><form class="box" onsubmit="unlock(event)"><b id="lockT">Enter PIN</b><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autofocus><button>Unlock</button><div id="lockE" class="err" style="margin-top:10px"></div><div id="lockN" style="margin-top:14px;font-style:italic;opacity:.8"></div></form></div>
-<header><h1>🧬 Bio Paper Studio</h1><span id="tagline">Mock tests, DPPs and proofreading</span>
+<header><h1>🧬 Bio Paper Studio</h1><span id="tagline">Mock tests, DPPs and proofreading</span><small id="ver" style="color:var(--mute);margin-left:8px"></small>
 <div class="tabs"><button class="on" data-tab="make">Make a paper</button><button data-tab="proof">Proofread my paper</button></div></header>
 <main>
 <section>
@@ -64,6 +64,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}td,th{
   <div class="drop" id="drop">Drop a file here or click to choose<input type="file" id="file" class="hide" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tex,.json"></div>
   <h2 style="margin-top:18px">…or paste it</h2><textarea id="paste" style="min-height:180px" placeholder="Paste questions, options and answer key"></textarea>
   <p style="color:var(--mute);font-size:13.5px">Checks wrong answer keys, wrong facts, spelling and scientific names, format, repeats and balance. It only reports problems; it never rewrites her paper.</p>
+  <h2 style="margin-top:18px">Instructions (optional)</h2><textarea id="proofNotes" maxlength="1000" placeholder="e.g. major errors only · check questions 5 to 10 closely · ignore spelling · the key for Q7 looks wrong"></textarea>
+  <p style="color:var(--mute);font-size:13.5px">Wrong keys and questions with several correct answers are always reported.</p>
   <button class="go" id="goProof">Proofread</button>
  </div>
  <div id="prog" class="card"><h2 id="progTitle">Working…</h2><div class="bar" id="bar"><i></i></div>
@@ -120,10 +122,10 @@ sd.ondragover=e=>{e.preventDefault();sd.classList.add("on")};sd.ondragleave=()=>
 sd.ondrop=e=>{e.preventDefault();sd.classList.remove("on");takeSrc(e.dataTransfer.files[0])};
 function takeSrc(f){if(!f)return;const r=new FileReader();r.onload=()=>{SRC={sourcename:f.name,sourcedata:r.result};sd.textContent="✓ "+f.name+" (questions will follow this file)";if(S.type==="DPP")$("goMake").disabled=false};r.readAsDataURL(f)}
 $("goMake").onclick=()=>start("/api/generate",{...S,...(SRC||{}),student:$("student").checked,notes:$("notes").value},`Making ${S.exam} ${S.type}…`);
-$("goProof").onclick=()=>start("/api/proofread",FILE||{text:$("paste").value},"Proofreading…");
+$("goProof").onclick=()=>start("/api/proofread",{...(FILE||{text:$("paste").value}),notes:$("proofNotes").value},"Proofreading…");
 function pickFile(drop,input,set){drop.onclick=()=>input.click();input.onchange=e=>set(e.target.files[0]);drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};drop.ondragleave=()=>drop.classList.remove("on");drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");set(e.dataTransfer.files[0])}}
 all().then(()=>{defCount();render()});
-async function auth(){const a=await (await fetch("/api/auth")).json();if(a.note)$("lockN").textContent=a.note;if(a.ok){$("lock").remove();loadPapers();return}
+async function auth(){const a=await (await fetch("/api/auth")).json();if(a.version)$("tagline").title="Version "+a.version,$("ver").textContent="v"+a.version;if(a.note)$("lockN").textContent=a.note;if(a.ok){$("lock").remove();loadPapers();return}
  if(!a.set)$("lockT").textContent="Set a PIN (4-8 digits) - only you will know it"}
 async function sendFb(e){e.preventDefault();const t=$("fbT").value.trim();if(!t)return;const r=await fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});$("fbM").textContent=r.ok?"Saved ✓ – next papers will follow this":"Could not save";if(r.ok)$("fbT").value=""}
 async function unlock(e){e.preventDefault();const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:$("pin").value})});
