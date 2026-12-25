@@ -8,7 +8,7 @@ function Say($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 function Refresh-Path { $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + (Join-Path $env:USERPROFILE ".local\bin") }
 function Find-Python {
     foreach ($c in @(@("py", "-3"), @("python"))) {
-        try { & $c[0] $c[1..9] -c "import sys; assert sys.version_info >= (3, 8)" 2>$null; if ($LASTEXITCODE -eq 0) { return ,$c } } catch {}   # the comma keeps @("python") a list
+        try { $rest = @($c | Select-Object -Skip 1); & $c[0] @rest -c "import sys; assert sys.version_info >= (3, 8)" 2>$null; if ($LASTEXITCODE -eq 0) { return ,$c } } catch {}   # the comma keeps @("python") a list
     }
     return $null
 }
@@ -52,7 +52,7 @@ if (Test-Path $Note) { $Cfg = Join-Path $env:USERPROFILE ".config\bio-paper"; Ne
 
 Say "4/5 References (downloading from the official websites in the background)"
 $Get = Join-Path $Skill "references\get_references.py"
-$PArgs = @($Py[1..9]) + @("`"$Get`"")
+$PArgs = @($Py | Select-Object -Skip 1) + @("`"$Get`"")
 Start-Process -WindowStyle Hidden -FilePath $Py[0] -ArgumentList $PArgs -RedirectStandardOutput (Join-Path $Skill "references\download-log.txt")
 
 Say "5/5 Desktop shortcut"

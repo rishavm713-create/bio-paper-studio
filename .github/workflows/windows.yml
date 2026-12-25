@@ -35,7 +35,7 @@ jobs:
           $s = "$env:USERPROFILE\.claude\skills\paper-studio"
           foreach ($f in "SKILL.md", "render.py", "app\server.py", "references\exams\iat.json") { if (-not (Test-Path "$s\$f")) { throw "missing $f" } }
           "$env:USERPROFILE\.local\bin" | Out-File $env:GITHUB_PATH -Append -Encoding utf8
-          Get-ChildItem ([Environment]::GetFolderPath("Desktop")) | Select-Object Name
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath("Desktop")) "Paper Studio.bat"))) { throw "no desktop icon" }
       - name: Claude Code is installed
         run: |
           claude --version
