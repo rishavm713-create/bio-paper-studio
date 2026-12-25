@@ -204,6 +204,11 @@ out = subprocess.run(c + ["wait", out.stdout.split()[1]], env=env, capture_outpu
 print(out.stdout, out.stderr)
 assert out.stdout.startswith("STATUS error") and time.time() - t0 < 110, "detached job did not report"
 
+if os.name == "nt":  # the sign-in window opens (with a stand-in for Claude, which closes it at once)
+    real, app.CLAUDE = app.CLAUDE, sys.executable
+    assert json.loads(call("/api/signin", {}))["ok"]
+    app.CLAUDE = real
+
 # automatic update, from a made-up release
 import hashlib, shutil, tempfile
 up = app.updater

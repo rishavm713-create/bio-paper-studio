@@ -27,6 +27,7 @@ You get a print-ready PDF with the questions, the answer key and a short solutio
 - **Makes papers.** Full mocks in the exam's pattern, or DPPs on the chapters you choose. Output is PDF, LaTeX for Overleaf, or both, with an optional student copy without answers.
 - **Proofreads your papers.** Give it a PDF, Word file (`.docx`), image or text. It reports wrong keys, questions with two correct answers, wrong facts, spelling and repeats. It never changes your file.
 - **Draws diagrams from data.** Pedigrees, graphs, bar charts, plasmid maps and tables.
+- **Learns your taste.** Ask for a change once, and later papers start that way. Earlier questions and mistakes are not repeated.
 - **Follows your material.** Upload your own chapter and the paper is based on it.
 
 ## Install
@@ -66,7 +67,7 @@ curl -fsSL https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/
 
 **From a download.** Get [BioPaperStudio.zip](https://github.com/rishavm713-create/bio-paper-studio/releases/latest/download/BioPaperStudio.zip), unzip it, and double-click **Install Bio Paper Studio (Windows).bat** or **Install Bio Paper Studio.command**.
 
-If you have never signed in to Claude Code, type `claude` in the terminal once and sign in.
+The first time you open the app, click **Sign in to Claude** if it asks.
 
 </details>
 
@@ -80,12 +81,22 @@ If you have never signed in to Claude Code, type `claude` in the terminal once a
 | A chapter DPP | Make a NEET DPP on Molecular Basis of Inheritance, 20 questions, hard, with a student copy |
 | LaTeX | Make a NEST mock and give me PDF and LaTeX |
 | A full proofread | Proofread this paper (attach it) |
+| A change to a finished paper | Make the solutions shorter in that paper |
 | Only the costly mistakes | Proofread this, major errors only |
 | A check your way | Proofread this, ignore spelling and look hard at questions 5 to 10 |
 
 **In the app.** Double-click **Paper Studio** on the Desktop, set a PIN the first time, and pick the options by clicking. The **Proofread** tab has a box for your own instructions. Papers are saved in the `BioPapers` folder in your home folder.
 
 A long paper can take several minutes, because every question is written, solved again and reviewed.
+
+## It learns from you
+
+- **Changes you ask for.** Say "make the solutions shorter" and it changes that paper, then remembers the rule for the next ones. One-off changes, such as replacing a question, are not remembered.
+- **Your usual choices.** The next paper starts from the type, difficulty, length and format you last used for that exam.
+- **Earlier questions.** Writers see what your saved papers already asked, and close repeats are replaced.
+- **Mistakes.** Wrong keys and facts found while checking are passed to the writers as things to avoid.
+
+Ask for the learning report in the app or in Claude Code to see all of it. You can remove any instruction or forget everything. It is stored only on your computer, and nobody else gets it unless you send them the report.
 
 ## Automatic updates
 
@@ -141,6 +152,7 @@ No code changes: the app builds its exam list, subjects and chapters from data f
 | Problem | Fix |
 |---|---|
 | Windows install stopped at step 4 | Fixed in version 1.4. Run the install line again. |
+| The app asks you to sign in | Click **Sign in to Claude** and approve it in the browser. You do this once on each computer. |
 | "Claude Code is too old" | Run `claude update`, then try again. |
 | `claude` is not recognized | Close and reopen PowerShell or Terminal. |
 | You get an HTML file but no PDF | Install Google Chrome. Windows can also use Edge. |

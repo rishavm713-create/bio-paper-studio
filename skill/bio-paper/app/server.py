@@ -870,7 +870,7 @@ def proofread(jid, d):
           "second Claude. **Confirmed** = both agree it is wrong. **Check** = not certain, look yourself.", "",
           "| Q no. | Status | Type | Problem | Suggested fix | Source |", "|---|---|---|---|---|---|"]
     md += [f"| {cell(r['q'])} | {r['status']}{' (' + r['note'] + ')' if r.get('note') else ''} | {cell(r.get('type'))} | "
-           f"{cell(r.get('problem'))} | {cell(r.get('fix'))}{' Right answer: ' + cell(r['right']) if r.get('right') else ''} | "
+           f"{cell(r.get('problem'))} | {cell(r.get('fix'))}{'. Right answer: ' + cell(r['right']) if r.get('right') else ''} | "
            f"{cell(r.get('source'))} |" for r in rows]
     if notes:
         md.insert(1, f"\n**Your instructions:** {notes}")
