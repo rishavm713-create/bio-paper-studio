@@ -205,7 +205,17 @@ When the user sends a photo or frame of a video solution, reply with: which answ
 
 ## 6b. Error tracker
 
-When the user writes "Final:" with question numbers (for example "Final: Q4, Q13"), these are the changes really made to the mock just checked. Reply only with a table of those questions, ready to paste into a sheet:
+**Ask, once per mock.** When a mock is finished (all questions checked and the table given), end the reply with one line that names the reported questions:
+
+"What should go in the sheet for Mock 2? Reply **all**, **none**, or the numbers: Q4, Q13. If you changed the wording, tell me your version."
+
+- Put the question on the last line, after everything else. Ask only when the table has at least one error, and only after the last group of a long paper.
+- "all", "none", "yes", "only Q4" or "Q4 and Q13" in answer to it count the same as "Final:" with those numbers. "None" means: add nothing and carry on.
+- If the user asks about an error or disagrees first, settle that, then ask again with the corrected list.
+- If they skip it and paste the next mock, check that mock. Then ask for both mocks in the same line. Do not ask a third time.
+- Never add a row before the user has answered.
+
+When the user answers, or writes "Final:" with question numbers (for example "Final: Q4, Q13"), these are the changes really made to the mock just checked. Reply only with a table of those questions, ready to paste into a sheet:
 
 Mock no. | Question no. | Change made | Reason | Proof (NCERT)
 
