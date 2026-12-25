@@ -96,7 +96,7 @@ Ask for the learning report in the app or in Claude Code to see all of it. You c
 
 The app checks this repository for a new release, or a fix to the one you have, each time it opens, installs it, and then starts. Using the skill in Claude Code checks at most once a day. Your papers, PIN, preferences, NCERT chapters and past papers are left alone. If you are offline or the download fails its checks, you keep the version you have.
 
-Version 1.5 and older cannot update themselves: run the install line once more to get 2.0. To turn updates off, set `BIO_NO_UPDATE=1`.
+Version 1.5 and older cannot update themselves: run the install line once more to get 1.9. To turn updates off, set `BIO_NO_UPDATE=1`.
 
 ## How answers are checked
 
