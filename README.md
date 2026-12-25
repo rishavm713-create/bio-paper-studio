@@ -7,6 +7,7 @@ NEET, IAT, NEST and IIT JAM. Free and open source, for Claude.</p>
 <p align="center">
 <a href="https://github.com/rishavm713-create/bio-paper-studio/releases/latest"><img src="https://img.shields.io/github/v/release/rishavm713-create/bio-paper-studio?label=download" alt="Latest release"></a>
 <a href="https://github.com/rishavm713-create/bio-paper-studio/actions/workflows/windows.yml"><img src="https://github.com/rishavm713-create/bio-paper-studio/actions/workflows/windows.yml/badge.svg" alt="Windows install test"></a>
+<a href="https://github.com/rishavm713-create/bio-paper-studio/actions/workflows/chat.yml"><img src="https://github.com/rishavm713-create/bio-paper-studio/actions/workflows/chat.yml/badge.svg?branch=main" alt="Chat tools test"></a>
 <img src="https://img.shields.io/badge/works%20on-Windows%20%7C%20Mac-0078D6" alt="Works on Windows and Mac">
 <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-green.svg" alt="MIT License"></a>
 </p>
@@ -27,14 +28,16 @@ NEET, IAT, NEST and IIT JAM. Free and open source, for Claude.</p>
 | Say | You get |
 |---|---|
 | "Make this question trickier" | Two versions, one with new options and one with a new situation, and the trap in each |
-| "Write the solutions" | A solution per question, with the NCERT section, and a warning where the key looks wrong |
+| "Write the solutions" | One clear paragraph per question in LaTeX, with why each other option is wrong, and a warning where the key looks wrong |
 | "Answer this doubt" | A short reply you can send to the student |
 | "A student challenges Q12" | The decision with proof, and a polite reply |
 | "Check my LaTeX" | The file is really compiled, and the errors are found by line |
 | "Draw the gel" (or pedigree, feedback loop, cladogram, CsCl bands, Punnett square) | A black-and-white exam figure drawn from data |
+| "Questions from this chapter" (attach your own material) | Questions with the page each one came from |
 | "Any repeats in these mocks?" | Similar questions across papers |
 | "Tag these for the question bank" | Chapter, topic, concept, difficulty and source, in a sheet |
 | "Notes and flashcards for this chapter" | Notes in Word or PDF, and an Anki file |
+| "Today's update" | A short progress note, only from work done in the chat |
 | "Which questions look wrong in these results?" | Questions that strong students get wrong, checked again with NCERT |
 
 It does not draw anatomy. For a heart or a nephron it names the NCERT figure to use, because a pretty but wrong diagram is worse than none.
@@ -61,6 +64,8 @@ One word changes. The options and the key stay as they are.
 
 A checker that lists every possible quibble wastes an expert's evening: you end up arguing with the tool instead of fixing the paper. This one is built to avoid that.
 
+**It solves every question twice.** The second time it starts from the options and tries to prove each one right, to catch what the first pass missed. Sums such as Hardy-Weinberg or ATP counts are calculated by a program, not guessed.
+
 **It solves before it looks.** NCERT first, then every option, then your key. The key, the options, the solution and the video can each be wrong, so none of them counts as proof.
 
 **It argues your side first.** Before anything reaches the report, it tries to defend your question. If the defence holds, the point is dropped.
@@ -75,6 +80,10 @@ A checker that lists every possible quibble wastes an expert's evening: you end 
 | Edge case | Wrong only under an unusual reading | Named in one line, kept out of the table |
 
 **It thinks like the student in the exam hall.** An IAT question is judged with NCERT and IAT-level reasoning. A graduate-level exception is not an error, and a hypothetical organism is allowed to be hypothetical.
+
+**It reads the small words.** Directly, in the long run, most likely, only, NOT: each one changes which option is right, so they are settled before the options are judged.
+
+**It is honest about what is outside NCERT.** Those questions are reasoned out or checked in a standard source, and labelled. If it can't settle one, it writes "Needs your eye".
 
 **It respects work already done.** Solutions are typeset and videos are recorded, so it looks for the smallest word swap that keeps your key, and gives the changed lines in LaTeX.
 
@@ -91,7 +100,9 @@ flowchart LR
     G --> H((You decide))
 ```
 
-**You have the last word.** Disagree, and it checks again. If you are right, it withdraws the point and keeps the general rule. If NCERT says otherwise, it shows you the page instead of agreeing to be polite.
+**You have the last word on your paper, not on the science.** Disagree, and it solves the question again. If you are right, it withdraws the point and keeps the general rule. If NCERT says otherwise, it shows you the page instead of agreeing to be polite.
+
+**It bends to your way of working.** Ask for another format, level or order and it follows, for one reply or from now on. Three things stay fixed: it checks the science first, it does not call a wrong answer right, and it does not change your paper or sheet without your yes.
 
 ### What it can't do
 
@@ -120,7 +131,7 @@ There is nothing to install. You need a Claude chat that can open files and run 
    ```
 3. Paste a mock with its answer key.
 
-You get one table, the changed lines in LaTeX, and a short and a long video on each concept where it finds one. At the end it asks which changes you accept. Answer `all`, `none` or `Q4, Q13`, and it gives those changes as rows for your tracking sheet, with reason and proof. It looks for newer rules here before every mock.
+You get one table, the changed lines in LaTeX, a count of easy, moderate and hard questions, and a short and a long video on each concept where it finds one. A long paper is checked in parts and keeps its place, so you can say "continue" if the chat stops. At the end it asks which changes you accept. Answer `all`, `none` or `Q4, Q13`, and it gives those changes as rows for your tracking sheet, with reason and proof. It looks for newer rules here before every mock.
 
 The NCERT chapters are not in the download. The chat fetches them from ncert.nic.in, which can take several minutes the first time.
 
