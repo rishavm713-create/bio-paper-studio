@@ -13,7 +13,7 @@ Read the exam's profile in `references/profiles/` (style mix, difficulty rubric,
 | 4 | Link two facts, often from different sections, or read data first |
 | 5 | Predict or work out a result over several steps, with one tempting wrong turn |
 
-IAT and NEST lean to 3-5. NEET leans to 1-4 and stays close to NCERT wording. Past papers show the style, not the truth: NCERT decides the science.
+IAT and NEST lean to 3-5. NEET leans to 1-4 and stays close to NCERT wording. Past papers show the style, not the truth: the science is decided by NCERT or, beyond it, by a standard textbook.
 
 ## 2. Build the question
 

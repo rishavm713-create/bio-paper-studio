@@ -1,6 +1,6 @@
 # The other jobs of a biology subject expert
 
-Read only the part you need. The rules of SKILL.md section 6 hold for all of them: find the point in `references/ncert/` first, stay at the level of the exam, give class, chapter and section, and say so when NCERT is silent. Do the whole job in one reply and do not ask questions first. The user approves; nothing is final until they do.
+Read only the part you need. The rules of SKILL.md section 6 hold for all of them: think and solve first, prove it from NCERT when NCERT covers it and from the source the question comes from when it does not, and name that source. Do the whole job in one reply and do not ask questions first. The user approves; nothing is final until they do.
 
 Run tools from this skill's folder. If a tool says a package could not be installed, do what it suggests and carry on.
 
@@ -21,7 +21,7 @@ Solve it yourself first, then write a reply the user can send as it is:
 1. The answer in one line.
 2. Why, in 2 to 4 short sentences a Class 11 or 12 student follows.
 3. The mix-up behind the doubt, in one kind sentence, if you can see it.
-4. "NCERT: Class XI, Ch 10, section 10.4".
+4. The source: "NCERT Class XI, Ch 10, section 10.4", or the book if it is not in NCERT.
 
 If the doubt shows that the question or key is wrong, tell the user separately, above the reply. If you are not sure, write "Needs your eye:" and the reason instead of a confident reply. Several doubts: one numbered reply each, the unsure ones at the end.
 

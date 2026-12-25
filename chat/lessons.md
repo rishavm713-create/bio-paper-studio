@@ -11,4 +11,4 @@ General rules only. Never put questions, keys or names from a mock here: this fi
 7. For a photo of a board, go line by line, say which lines are wrong, and say when an arrow or word is unclear. One frame does not show what was said aloud.
 8. Read the narrowing words (directly, in the long run, natural, most likely, only, NOT) before the options. A finding that disappears once such a word is read normally was never an error.
 9. Two options that say the same thing in a different order are a real slip even when the key is right: compare match-the-column options pair by pair.
-10. NCERT being silent is not proof for the key or against it. Check an outside fact in a standard source and name it.
+10. NCERT is the first source, not the only one. When a question is not from NCERT, work out the method, find the past paper, textbook or study it comes from, and solve it that way.

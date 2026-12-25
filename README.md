@@ -66,7 +66,7 @@ A checker that lists every possible quibble wastes an expert's evening: you end 
 
 **It solves every question twice.** The second time it starts from the options and tries to prove each one right, to catch what the first pass missed. Sums such as Hardy-Weinberg or ATP counts are calculated by a program, not guessed.
 
-**It solves before it looks.** NCERT first, then every option, then your key. The key, the options, the solution and the video can each be wrong, so none of them counts as proof.
+**It solves before it looks.** The concept and the method first, then every option, then your key. The key, the options, the solution and the video can each be wrong, so none of them counts as proof.
 
 **It argues your side first.** Before anything reaches the report, it tries to defend your question. If the defence holds, the point is dropped.
 
@@ -83,7 +83,7 @@ A checker that lists every possible quibble wastes an expert's evening: you end 
 
 **It reads the small words.** Directly, in the long run, most likely, only, NOT: each one changes which option is right, so they are settled before the options are judged.
 
-**It is honest about what is outside NCERT.** Those questions are reasoned out or checked in a standard source, and labelled. If it can't settle one, it writes "Needs your eye".
+**NCERT is the first source, not the only one.** When a question comes from somewhere else, it works out the method, looks for the past paper, textbook or study behind it, solves it that way and names the source. If it can't settle one, it writes "Needs your eye".
 
 **It respects work already done.** Solutions are typeset and videos are recorded, so it looks for the smallest word swap that keeps your key, and gives the changed lines in LaTeX.
 
