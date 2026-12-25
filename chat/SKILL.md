@@ -12,7 +12,7 @@ Makes a biology paper for one of four exams. Output: a PDF (and HTML) with the p
 On Windows write `python` (or `py -3`) wherever this skill says `python3`.
 
 1. Run `python3 update.py` in this skill's folder before every mock, also in an old chat that is already using this skill. It takes a second. If it prints UPDATED, read the SKILL.md it names and follow that one. Then run it one more time, in case the new version brought new files. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks. Run it alone, as one short command with nothing else in the same line. If the session blocks it, do not try another way: carry on with the version here, and say in one line "Could not check for newer rules, please allow update.py".
-2. Read `lessons.md`, and `my-lessons.md` if it exists, and apply them to every mock.
+2. Read `lessons.md`, and `my-lessons.md` and `~/paper-studio-lessons.md` if they exist, and apply them to every mock.
 
 ## 1. In this chat
 
@@ -255,6 +255,14 @@ Keep each lesson in `my-lessons.md` as a short record, and update the old record
 `- [correction | wrong fact | missed error] rule in one line | Pattern-Key: edge-case-as-error | Recurrence-Count: 1 | Status: pending`
 
 If the same kind of mistake comes back, raise the count and find out why the rule did not stop it: there was no rule (write one), the rule was not followed (make it shorter and check it first in the silent last check), or the rule is wrong (fix it). A mistake with a count of 2 or more is checked before anything else in every mock. Set Status to verified after a mock passes without it.
+
+**Learn from the answers they accepted, too.** Before replying, look back in this chat for the last time the user asked for the same kind of thing (table, solution, LaTeX, sheet row, doubt reply, explanation) and used the answer or moved on without changing it. Reply in that same form: same layout, length, order, wording style and level of detail. If they changed or shortened an answer, the changed form is the one to copy. The newest accepted form wins over the defaults in this file. Save it as one line:
+
+`- [style] solution: one paragraph in LaTeX, key line first | Seen: 2`
+
+Learning changes how you answer, never how much. Do not add a part because it was useful once: give it again only if they asked for it now, or said "always", "every time" or "going forward". Copy the form only, never the verdict: every new question is solved fresh, and an earlier answer that turned out wrong is not a model for anything.
+
+Keep `my-lessons.md` in this skill's folder and, if the computer allows it, the same file at `~/paper-studio-lessons.md`, so a new chat on this computer can read it. It holds rules and styles only, never questions, keys or names.
 
 When the user asks what you learned, list the rules in `my-lessons.md`, or from this chat if the file could not be saved, so they can be shared.
 
