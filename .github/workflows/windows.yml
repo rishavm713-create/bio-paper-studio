@@ -44,10 +44,10 @@ jobs:
         run: |
           $env:NO_BROWSER = "1"
           $bat = Join-Path ([Environment]::GetFolderPath("Desktop")) "Paper Studio.bat"
-          Start-Process cmd -ArgumentList "/c", "`"`"$bat`"`"" -WindowStyle Hidden
+          Start-Process cmd -ArgumentList "/c", "`"`"$bat`" > C:\app1.log 2>&1`"" -WindowStyle Hidden
           $ok = $false
-          foreach ($i in 1..30) { try { $r = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing; $ok = $true; break } catch { Start-Sleep 1 } }
-          if (-not $ok) { throw "app did not start" }
+          foreach ($i in 1..60) { try { $r = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing; $ok = $true; break } catch { Start-Sleep 1 } }
+          if (-not $ok) { "last error: $($Error[0])"; Get-Content C:\app1.log; Get-NetTCPConnection -LocalPort 8765 -ErrorAction SilentlyContinue; Get-Process py, python -ErrorAction SilentlyContinue | Format-Table; throw "app did not start" }
           "home page: $($r.StatusCode), $($r.Content.Length) characters"
           (Invoke-RestMethod http://127.0.0.1:8765/api/exams | ConvertTo-Json -Depth 2).Substring(0, 200)
           Start-Process cmd -ArgumentList "/c", "`"`"$bat`"`"" -WindowStyle Hidden
