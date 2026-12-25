@@ -1,146 +1,114 @@
-# Bio Paper Studio
+<h1 align="center">Bio Paper Studio</h1>
 
-**Free AI mock test and DPP generator for NEET, IIT JAM, IAT and NEST Biology**
+<p align="center"><b>Biology mock tests and DPPs for NEET, IIT JAM, IAT and NEST, and a proofreader for the papers you already have.</b><br>
+Free and open source. Runs on your own computer with Claude Code.</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)](#windows-10--11)
-[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](#mac)
-[![Built on Claude Code](https://img.shields.io/badge/Built%20on-Claude%20Code-D97757)](https://claude.com/claude-code)
-[![Stars](https://img.shields.io/github/stars/rishavm713-create/bio-paper-studio?style=social)](https://github.com/rishavm713-create/bio-paper-studio/stargazers)
+<p align="center">
+<a href="https://github.com/rishavm713-create/bio-paper-studio/releases/latest"><img src="https://img.shields.io/github/v/release/rishavm713-create/bio-paper-studio?label=download" alt="Latest release"></a>
+<a href="https://github.com/rishavm713-create/bio-paper-studio/actions/workflows/windows.yml"><img src="https://github.com/rishavm713-create/bio-paper-studio/actions/workflows/windows.yml/badge.svg" alt="Windows install test"></a>
+<img src="https://img.shields.io/badge/works%20on-Windows%20%7C%20Mac-0078D6" alt="Works on Windows and Mac">
+<a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-green.svg" alt="MIT License"></a>
+</p>
 
-For biology teachers, coaching institutes and students: NEET mock tests, IIT JAM Biotechnology papers, IISER IAT and NISER NEST practice, chapter-wise DPPs from NCERT, with answer keys, solutions and diagrams, plus an AI proofreader for your own question papers.
+<p align="center"><a href="#install">Install</a> · <a href="#use-it">Use it</a> · <a href="#how-answers-are-checked">How answers are checked</a> · <a href="#exams">Exams</a> · <a href="#troubleshooting">Troubleshooting</a></p>
 
-> If this saves you time, please give it a ⭐. It helps other teachers find it.
+Ask for a paper in one line:
 
-**Make biology mock tests and DPPs for IAT, NEST, IIT JAM and NEET in minutes, and proofread your own papers for wrong answer keys, wrong facts and typos.**
+> Make a NEET DPP on Cell Cycle, 5 questions, mixed
 
-You click what you want (exam, mock or DPP, difficulty, number of questions, chapters). A few minutes later you get a print-ready PDF: the paper, then the answer key, then a short solution for every question. You also get a LaTeX file for Overleaf if you want one.
+You get a print-ready PDF with the questions, the answer key and a short solution for each one:
 
-It runs on your own computer and uses [Claude Code](https://claude.com/claude-code), so you need a Claude account (Pro or Max plan).
+| Questions | Answer key and solutions |
+|---|---|
+| <img src="docs/sample-1.png" alt="Page 1 of a NEET DPP on Cell Cycle, with five questions"> | <img src="docs/sample-2.png" alt="Page 2, with the answer key and solutions citing NCERT chapters"> |
 
+## What it does
 
-## How much of the work is automated
+- **Makes papers.** Full mocks in the exam's pattern, or DPPs on the chapters you choose. Output is PDF, LaTeX for Overleaf, or both, with an optional student copy without answers.
+- **Proofreads your papers.** Give it a PDF, Word file (`.docx`), image or text. It reports wrong keys, questions with two correct answers, wrong facts, spelling and repeats. It never changes your file.
+- **Draws diagrams from data.** Pedigrees, graphs, bar charts, plasmid maps and tables.
+- **Follows your material.** Upload your own chapter and the paper is based on it.
 
-| Task | Before (by hand) | With Bio Paper Studio | You still do |
-|---|---|---|---|
-| Full mock test with key and solutions | 1-2 days | ~10-20 minutes | A 15-minute read-through |
-| Chapter DPP (20-30 questions) | 2-4 hours | ~5 minutes | Quick check |
-| Proofreading a paper | 1-2 hours | ~3 minutes | Decide on items marked **Check** |
-| LaTeX / Overleaf typing | 1-3 hours | Automatic | Nothing |
-| Diagrams (pedigrees, graphs, plasmid maps) | 30-60 minutes each | Automatic | Nothing |
+## Install
 
-Roughly **80-90% of the routine work** of a biology content writer is done for you. The final call on every paper stays with the teacher: read it once before it goes to students.
+You need [Claude Code](https://claude.com/claude-code) and a paid Claude plan. Open Claude Code, paste the line for your computer, and allow it to run.
 
----
-
-## Install (one step)
-
-You need **Claude Code** with a Claude account. Open it, then paste the line for your computer and press **Enter**. When it asks to run the command, allow it. (This does not work in the claude.ai chat, which cannot install apps. This method works only with Claude.)
-
-### Windows
+**Windows 10 or 11**
 
 ```text
 Install Bio Paper Studio on this Windows computer by running this in PowerShell: irm https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/main/install.ps1 | iex
 ```
 
-### Mac
+**Mac**
 
 ```text
 Install Bio Paper Studio on this Mac by running this command: curl -fsSL https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/main/install.sh | bash
 ```
 
-<details>
-<summary>No Claude Code yet? Install from the terminal instead</summary>
+The installer adds the skill, a **Paper Studio** icon on your Desktop, and Claude Code if it is missing. On Windows it also adds Python if needed; a Mac without Python 3 is told how to get it.
 
-**Windows:** press **Start**, type **PowerShell**, open it, paste this line and press **Enter**:
+NCERT chapters and past papers then download in the background from the official websites. Wait for that to finish before your first paper: `~/.claude/skills/paper-studio/references/download-log.txt` shows the progress.
+
+<details>
+<summary><b>Install without Claude Code open, or from a download</b></summary>
+
+**From a terminal.** Windows: open PowerShell and run
 
 ```powershell
 irm https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/main/install.ps1 | iex
 ```
 
-**Mac:** press **Cmd + Space**, type **Terminal**, open it, paste this line and press **Enter**:
+Mac: open Terminal and run
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/main/install.sh | bash
 ```
 
+**From a download.** Get [BioPaperStudio.zip](https://github.com/rishavm713-create/bio-paper-studio/releases/latest/download/BioPaperStudio.zip), unzip it, and double-click **Install Bio Paper Studio (Windows).bat** or **Install Bio Paper Studio.command**.
+
+If you have never signed in to Claude Code, type `claude` in the terminal once and sign in.
+
 </details>
 
-The installer:
+## Use it
 
-- installs Python and Claude Code if you don't have them,
-- installs the app, with NCERT Biology and past papers already included,
-- puts a **Bio Paper Studio** icon on your Desktop.
+**In Claude Code.** Start a new chat and ask. The work runs in the background and the finished file comes back to you.
 
-**First time only:** if you have not signed in yet, open Terminal (Windows: PowerShell), type `claude` and sign in with your Claude account. Then double-click **Bio Paper Studio** on the Desktop. (Mac, first time: right-click the icon, then **Open**, then **Open**.)
-
-### Prefer a download?
-
-| What | Link |
+| You want | Say |
 |---|---|
-| App (Windows + Mac, ~2 MB) | **[Download BioPaperStudio.zip](https://github.com/rishavm713-create/bio-paper-studio/releases/latest/download/BioPaperStudio.zip)** |
+| A full mock | Make an IAT mock, 15 questions, mixed |
+| A chapter DPP | Make a NEET DPP on Molecular Basis of Inheritance, 20 questions, hard, with a student copy |
+| LaTeX | Make a NEST mock and give me PDF and LaTeX |
+| A full proofread | Proofread this paper (attach it) |
+| Only the costly mistakes | Proofread this, major errors only |
 
-Unzip it, then double-click **Install Bio Paper Studio (Windows).bat** on Windows, or **Install Bio Paper Studio.command** on Mac.
+**In the app.** Double-click **Paper Studio** on the Desktop, set a PIN the first time, and pick the options by clicking. Papers are saved in the `BioPapers` folder in your home folder.
 
----
+A long paper can take several minutes, because every question is written, solved again and reviewed.
 
-## Using it
+## How answers are checked
 
-The app opens in your browser at `http://127.0.0.1:8765`. That address works only on your own computer. The first time, choose a PIN; after that, the app asks for it each time.
+1. **Writers** work in parallel from NCERT and the exam's past-paper style.
+2. **A separate solver** answers every question without seeing the key.
+3. **A reviewer** gets every disagreement and fixes the key or rewrites the question.
+4. **Automatic checks** look for missing keys, repeated questions or options, invalid numeric answers and answers bunched on one letter.
 
-**Make a paper**
+When you proofread your own paper, a wrong key is marked **Confirmed** only if two separate checks agree. Anything less certain is marked **Check**, for you to decide.
 
-1. Pick the **exam**: IAT, NEST, IIT JAM or NEET.
-2. Pick **Mock** (full exam pattern) or **DPP** (practice on chosen chapters).
-3. Pick the **difficulty** (Easy, Medium, Hard or Mixed) and the **number of questions**.
-4. For a DPP, tick the **chapters**. You can also upload your own NCERT chapter, and it will then be followed exactly.
-5. Pick the **output**: PDF, LaTeX, both, or a **student copy** (no answers; the teacher copy with answers is made too).
-6. Press **Make paper**. Finished papers appear in the list and are saved in the `BioPapers` folder in your home folder.
+This catches many mistakes, not all of them. Read every paper once before it goes to students.
 
-**Proofread your own paper**
+## Exams
 
-Upload your paper (PDF, Word `.docx`, image or pasted text) and press **Proofread**. You get a table of problems, with the costly ones first:
-
-- **Answer-key errors.** A key is marked **Confirmed** only when two separate checks agree. If only one check finds it, it is marked **Check** for you to look at.
-- **Wrong facts.** Checked against NCERT 2026-27.
-- **Spelling and scientific names.** For example, *Homo sapiens*, units and symbols.
-- **Formatting.** Numbering, missing options, and marks totals.
-- **Repeats.** Repeated or near-repeated questions.
-- **Balance.** Answer letters that are not spread out.
-
-Your paper is never rewritten; you only get a report.
-
-You can also ask Claude Code directly, for example: *"make a NEET DPP on Cell Cycle, 20 questions, hard"*.
-
----
-
-## What's inside
-
-| Exam | Mock pattern (biology) | Marking |
+| Exam | Full mock | Marking |
 |---|---|---|
-| NEET | 90 MCQ (Botany 45 + Zoology 45) | +4 / −1 |
-| IAT (IISER) | 15 MCQ | +4 / −1 |
-| NEST | 20 (MCQ + a few multiple-correct) | +3 / −1, MSQ +4 |
-| IIT JAM Biotechnology | 50: MCQ 25, MSQ 8, NAT 17 | as per the JAM brochure |
+| NEET Biology | 90 MCQ (Botany 45, Zoology 45) | +4 / −1 |
 | NEET Chemistry | 45 MCQ | +4 / −1 |
+| IAT (IISER), biology | 15 MCQ | +4 / −1 |
+| NEST, biology | 20, mostly MCQ with a few multiple-correct | +3 / −1, multiple-correct +4 |
+| IIT JAM Biotechnology | 50 (MCQ 25, MSQ 8, NAT 17) | As in the JAM brochure |
 
-- **No wrong answers by design.**
-  - Questions are written from NCERT and past papers.
-  - A second, separate solver answers every question *without seeing the key*. Any disagreement is sent to a reviewer, who fixes it before the PDF is made.
-  - Automatic checks catch missing keys, duplicate questions and options, bad numeric answers, and answer letters bunched on one option.
-- **Real diagrams.** Pedigrees, graphs, bar charts, plasmid maps and data tables are drawn from data. So the picture and the answer always agree, in both the PDF and the LaTeX.
-- **Fast.** Big papers are written by up to 6 writers in parallel.
-- **References** (NCERT and past papers are downloaded from the official websites; the rest come with the app):
-  - NCERT Biology Class 11 and 12 (2026-27).
-  - Past papers: IIT JAM BT 2012-2026, NEST 2017-2026, IAT 2025-2026.
-  - Exam profiles with topic weightage and difficulty.
-  - One pattern file per exam in `references/exams/` and one chapter list per subject in `references/subjects/`.
-
-  The NCERT chapters and past papers download in the background after installing, from the links in [`references/sources.json`](references/sources.json). This needs an internet connection. `download-log.txt` in the installed `references` folder shows what has finished; wait for that before your first paper.
-
----
-
-## Add an exam or subject
+<details>
+<summary><b>Add your own exam or subject</b></summary>
 
 No code changes: the app builds its exam list, subjects and chapters from data files.
 
@@ -153,52 +121,36 @@ No code changes: the app builds its exam list, subjects and chapters from data f
    - `style`, `weightage`, `difficulty` (text the writers follow), `papers_prefix` (past papers in `references/papers/` starting with it), optional `profile` (a longer Markdown profile), `sources` (official links only)
 3. Restart the app. The new exam appears in step 1; the blind solver, reviewer, "Check" flags and your saved preferences apply to it as to every other exam.
 
----
+</details>
 
 ## Privacy
 
-- The app listens only on your own computer (`127.0.0.1`), never on the network.
-- It is locked behind your PIN.
-- Your papers stay in your `BioPapers` folder.
-- Papers are generated through your own Claude account.
-
-**Forgot your PIN?** Delete the file `.config/bio-paper/pin` in your home folder, open the app, and set a new one.
+- The app listens only on your own computer and is locked with your PIN.
+- Finished papers stay in your `BioPapers` folder.
+- Papers and files you upload are sent to Claude through your own account, so check your institute's rules before uploading its papers.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| "claude is not recognized" | Close and reopen PowerShell or Terminal, then type `claude`. |
-| No PDF, only an HTML file | Install Google Chrome, or open the HTML file and print it to PDF. Windows uses Edge automatically. |
-| Mac says the app "can't be opened" | Right-click the icon, then **Open**, then **Open**. |
-| Want a stronger model | Before starting the app, set `BIO_MODEL=opus` (it uses Sonnet by default). |
-| Update to the latest version | Run the install line again. Your papers and PIN are kept. |
+| Windows install stopped at step 4 | Fixed in version 1.4. Run the install line again. |
+| "Claude Code is too old" | Run `claude update`, then try again. |
+| `claude` is not recognized | Close and reopen PowerShell or Terminal. |
+| You get an HTML file but no PDF | Install Google Chrome. Windows can also use Edge. |
+| Mac says the app can't be opened | Right-click the icon, then **Open**, then **Open**. |
+| Forgot your PIN | Delete `.config/bio-paper/pin` in your home folder and set a new one. |
+| You want a stronger model | Set `BIO_MODEL=opus` before starting the app. It uses more of your Claude plan. |
+| You want the latest version | Run the install line again. Your papers and PIN are kept. |
 
-## Files
+## Contribute
 
-```
-skill/bio-paper/      the app: SKILL.md (Claude's instructions), render.py (PDF/LaTeX), figures.py (diagrams), app/ (web app)
-references/           exam profiles, subject lists, sources.json, get_references.py (downloads NCERT and past papers from official sites)
-install.ps1 / .sh     one-step installers
-```
+Found a wrong answer, or want another exam? [Open an issue](https://github.com/rishavm713-create/bio-paper-studio/issues) with the question or the official exam pattern. If the project helps you, a star helps other teachers find it.
 
-## Keywords
-
-NEET biology mock test generator, NEET DPP generator, IIT JAM Biotechnology mock test, IISER IAT biology practice, NISER NEST biology questions, NCERT biology MCQ generator, AI question paper generator, biology question paper proofreader, answer key checker, biology DPP PDF, LaTeX question paper, Overleaf biology paper, free test series maker for teachers, coaching institute content tool, Claude Code skill.
-
-## Credits
+## Credits and license
 
 Co-created by Rishav Mishra and Anuva.
 
----
-
-## License
-
-The code is under the MIT License (see [LICENSE](LICENSE)). NCERT chapters and past papers belong to their owners (NCERT, IITs, IISERs, NISER and NTA). Use them only for personal study. They are not covered by the MIT License.
-
----
-
-**Built with love.** Free and open source, for every biology teacher and student.
+The code is under the [MIT License](LICENSE). NCERT chapters and past papers belong to their owners (NCERT, NTA, the IITs, the IISERs and NISER), are not part of this repository, and are for personal study only.
 
 ---
 
