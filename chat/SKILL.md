@@ -155,6 +155,13 @@ Work in this order, so nothing is missed:
    (d) **Trust sources in this order:** official key, textbook, university or journal page, then coaching sites and forums, which are only hints. If the only support is a hint, look for a second source.
    (e) **Only then look at the key** and compare. The key, the options, the solution and a video can each be wrong, so trust none of them.
    A key is wrong when your worked answer and a reliable source (NCERT or another) both go against it; name that source. If you cannot settle it, write "Needs your eye" with what you found on each side.
+   **Be fast: do the paper side by side, not question by question.**
+   - Solve all the questions in one pass first, and note which chapter or outside source each needs.
+   - Then open everything in one go, as parallel calls in the same message: one search over all the NCERT chapters needed, and one web search for each question outside NCERT. Do not wait for one before sending the next.
+   - Spend the time where the doubt is. A question NCERT settles in one line needs no web search. A question outside NCERT that can be fully worked out from its own data needs none either. Search when the answer rests on an outside fact, or your answer and the key differ.
+   - One round of searches is normal, a second only for questions still open. After that write "Needs your eye" and send the table: one hard question must not hold up the other 14.
+   - Run `place.py`, `find_video.py` and the calculations together at the end, only for the rows that stay in the table.
+   - The second solve in the accuracy check is also one pass over the whole paper, not new searches for each question.
 3. Go through the checklist below for each question, then for the whole paper (repeats, numbering, balance).
 
 Check every question for:
