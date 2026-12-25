@@ -1,134 +1,257 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bio Paper Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%232447a5'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#0d1110;--card:#161c19;--ink:#e6ebe8;--mute:#8d9892;--line:#28302c;--acc:#3ccf8e;--acc2:#163126;--warn:#f79009;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line);background:var(--card)}
-header h1{font-size:19px;margin:0}header span{color:var(--mute);font-size:13px}
-.tabs{margin-left:auto;display:flex;gap:6px}.tabs button{border:1px solid var(--line);background:none;color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
-.tabs button.on{background:var(--acc);border-color:var(--acc);color:#06130d}
-main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;padding:22px 28px;max-width:1240px;margin:auto}
-@media (max-width:900px){main{grid-template-columns:1fr;padding:16px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
-.step{margin-bottom:22px}.row{display:flex;flex-wrap:wrap;gap:10px}
-.opt{border:1.5px solid var(--line);border-radius:11px;padding:11px 15px;cursor:pointer;background:var(--card);color:var(--ink);font:inherit;text-align:left;min-width:120px}
-.opt b{display:block;font-size:16px}.opt small{color:var(--mute)}
-.opt.on{border-color:var(--acc);background:var(--acc2)}
-.chips{display:flex;flex-wrap:wrap;gap:7px;max-height:230px;overflow:auto;padding:2px}
-.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13.5px;background:none;color:var(--ink)}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#06130d}
-.grp{width:100%;font-size:12px;color:var(--mute);margin:6px 0 0}
-.num{display:flex;align-items:center;gap:10px}.num input{width:90px;font:inherit;font-size:18px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-align:center}
-.num button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-size:18px;cursor:pointer}
-textarea{width:100%;min-height:70px;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
-.go{background:var(--acc);color:#06130d;border:0;border-radius:12px;padding:14px 26px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
-.go:disabled{opacity:.5;cursor:default}
-.sum{color:var(--mute);font-size:14px;margin-left:14px}
-.check{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
-#prog{display:none}.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 12px}.bar i{display:block;height:100%;width:30%;background:var(--acc);animation:sl 1.4s infinite ease-in-out}
-@keyframes sl{0%{margin-left:-30%}100%{margin-left:100%}}
-.log{font:12.5px ui-monospace,Menlo,monospace;color:var(--mute);max-height:160px;overflow:auto;white-space:pre-wrap}
-.files a,.paper a{display:inline-block;margin:6px 8px 0 0;padding:7px 12px;border-radius:9px;background:var(--acc2);color:var(--acc);text-decoration:none;font-weight:600;font-size:13.5px}
-.paper{padding:10px 0;border-bottom:1px solid var(--line)}.paper:last-child{border:0}.paper div{font-size:13.5px;word-break:break-all}.paper a{padding:3px 9px;font-size:12px;margin-top:4px}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--mute);cursor:pointer}.drop.on{border-color:var(--acc);color:var(--acc)}
-table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--acc2)}
-.pt{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:8px;font-size:12.5px;border:1px solid var(--line);color:var(--mute)}.pt.writing,.pt.retrying{border-color:var(--acc);color:var(--acc)}.pt.done{background:var(--acc2);color:var(--acc);border-color:var(--acc2)}.pt.failed,.pt.short{color:var(--warn);border-color:var(--warn)}
-.err{color:var(--warn)}.hide{display:none}
-#lock{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center}
-#lock .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:300px;text-align:center}
-#lock input{width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:10px;margin:14px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
-#lock button{width:100%;padding:10px;border:0;border-radius:8px;background:var(--acc);color:#04140c;font-weight:700;cursor:pointer}
-</style></head><body><div id="lock"><form class="box" onsubmit="unlock(event)"><b id="lockT">Enter PIN</b><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autofocus><button>Unlock</button><div id="lockE" class="err" style="margin-top:10px"></div><div id="lockN" style="margin-top:14px;font-style:italic;opacity:.8"></div></form></div>
-<header><h1>🧬 Bio Paper Studio</h1><span id="tagline">Mock tests, DPPs and proofreading</span><small id="ver" style="color:var(--mute);margin-left:8px"></small>
-<div class="tabs"><button class="on" data-tab="make">Make a paper</button><button data-tab="proof">Proofread my paper</button></div></header>
+:root{--bg:#f3f4f4;--card:#fff;--ink:#1b1d1e;--sec:#4f5558;--mute:#667074;--line:rgba(27,29,30,.12);--strong:rgba(27,29,30,.34);--hover:rgba(27,29,30,.04);
+--acc:#2447a5;--on:#fff;--tint:#edf1fb;--red:#b92b26;--redbg:#fbeeed;--ok:#2c6e49;--sheet:#fffefb;--shadow:0 1px 2px rgba(20,22,23,.06),0 8px 24px rgba(20,22,23,.07);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#151617;--card:#1d1f20;--ink:#e9ebec;--sec:#b4babc;--mute:#929a9d;--line:rgba(233,235,236,.12);--strong:rgba(233,235,236,.36);--hover:rgba(233,235,236,.05);
+--acc:#9db4f5;--on:#12182b;--tint:#242a3a;--red:#f0908a;--redbg:#35211f;--ok:#86c9a2;--sheet:#f2f1ec;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;transition:background-color .12s,border-color .12s,color .12s}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+.num,td,.meta{font-variant-numeric:tabular-nums}
+
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1200px;margin:auto;height:60px;padding:0 24px;display:flex;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;white-space:nowrap}
+.brand svg{display:block}
+.tabs{display:flex;gap:24px;align-self:stretch}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-top:2px solid transparent;padding:0;color:var(--sec)}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:500}
+.status{margin-left:auto;display:flex;align-items:center;gap:16px;color:var(--mute);font-size:13px;white-space:nowrap}
+.status b{font-weight:500;color:var(--sec);display:flex;align-items:center;gap:8px}
+.status b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+
+main{max-width:1200px;margin:auto;padding:32px 24px 64px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:40px;align-items:start}
+h1{font-size:24px;line-height:32px;font-weight:600;margin:0 0 24px}
+h2{font-size:16px;line-height:24px;font-weight:600;margin:0}
+.rowx{display:grid;grid-template-columns:128px minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+.rowx>div:first-child,.rowx>label:first-child{font-weight:500;padding-top:8px}
+.hint{color:var(--mute);font-size:13px;line-height:20px;margin:8px 0 0}
+
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;text-align:left}
+.opt:hover{border-color:var(--strong)}
+.opt.on{border-color:var(--acc);background:var(--tint)}
+.opt span{display:block;line-height:20px}.opt small{display:block;color:var(--mute);font-size:13px;line-height:20px}
+.opt strong{font-weight:500}
+.bub{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--strong);display:grid!important;place-items:center;font-size:11px;line-height:1!important;font-weight:500;color:var(--mute)}
+.on>.bub{background:var(--acc);border-color:var(--acc);color:var(--on)}
+
+.step{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step input{width:80px;height:40px;text-align:center;font-size:16px}
+.sq{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center}
+.sq:hover,.btn:hover{border-color:var(--strong)}
+input[type=number],input[type=search],textarea,.pin{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{display:none}
+textarea{display:block;width:100%;min-height:80px;resize:vertical}
+::placeholder{color:var(--mute);opacity:1}
+.btn{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-size:14px;white-space:nowrap}
+.link{background:none;border:0;padding:0;color:var(--acc);font-size:14px}.link:hover{text-decoration:underline}
+.go{width:100%;height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-size:16px;font-weight:600}
+.go:hover{filter:brightness(1.08)}.go:disabled{background:var(--line);color:var(--mute);cursor:default;filter:none}
+.go.sm{width:auto;height:40px;padding:0 20px;font-size:15px;border-radius:10px}
+
+.chbox{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.chbox .top{display:flex;gap:12px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+.chbox input{flex:1;min-width:0;border:0;background:none;height:32px;padding:0 8px}
+.chlist{max-height:288px;overflow:auto;padding:4px 8px 8px}
+.chlist h3{font-size:13px;font-weight:500;color:var(--mute);margin:0;padding:12px 8px 4px}
+.ch{display:flex;width:100%;align-items:center;gap:12px;min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:none;text-align:left;font-size:14px}
+.ch:hover{background:var(--hover)}.ch .bub{width:16px;height:16px}
+.check{display:flex;align-items:center;gap:12px;margin-top:12px;cursor:pointer}
+.check input{position:absolute;opacity:0}.check .bub{width:20px;height:20px}
+.check input:checked+.bub{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card)}
+.check input:focus-visible+.bub{outline:2px solid var(--acc);outline-offset:2px}
+.drop{border:1.5px dashed var(--strong);border-radius:12px;background:var(--card);padding:20px;text-align:center;color:var(--sec);cursor:pointer;width:100%}
+.drop b{display:block;font-weight:500;color:var(--ink)}.drop:hover,.drop.over{border-color:var(--acc);background:var(--tint)}
+.drop.has{border-style:solid;border-color:var(--acc);background:var(--tint)}.drop.big{padding:40px 20px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+
+aside{position:sticky;top:92px}
+.sheet{background:var(--sheet);color:#1b1d1e;border-radius:4px;box-shadow:var(--shadow);border:1px solid rgba(27,29,30,.1);padding:28px 28px 24px;margin-bottom:16px;font-family:Georgia,"Times New Roman",serif;font-size:13px;line-height:20px}
+.sheet h2{text-align:center;font-size:18px;font-weight:600}
+.sheet .sub{text-align:center;margin:4px 0 16px;overflow-wrap:anywhere}
+.sheet .meta{display:flex;justify-content:space-between;gap:8px;border-top:1.5px solid #1b1d1e;border-bottom:1px solid #1b1d1e;padding:4px 0;font-size:12px}
+.sheet .sec{display:flex;justify-content:space-between;margin-top:8px}
+.sheet .sec:first-of-type{margin-top:16px}
+.omr{margin-top:20px;padding-top:12px;border-top:1px solid rgba(27,29,30,.2)}
+.omr svg{display:block;width:100%;height:auto}
+.omr text{font:6px -apple-system,"Segoe UI",sans-serif;fill:#5d6467}
+.pen{color:#b92b26;font-family:"Segoe Print","Bradley Hand","Noteworthy",cursive;font-size:14px}
+.ex p{margin:0 0 4px}.ex .o{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:4px 0 8px}
+.ex .key{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.ex .ring{display:inline-grid;place-items:center;width:28px;height:24px;border:1.5px solid #b92b26;border-radius:50%;transform:rotate(-6deg)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:32px}
+.phead{display:flex;justify-content:space-between;gap:16px;align-items:baseline}.phead span{color:var(--mute);font-size:13px}
+.pt{display:flex;align-items:center;gap:12px;min-height:36px;border-bottom:1px solid var(--line)}.pt:last-child{border:0}
+.pt i{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--strong)}.pt em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mute)}
+.pt.writing i,.pt.retrying i{border-color:var(--acc);background:linear-gradient(90deg,var(--acc) 50%,transparent 50%)}.pt.done i{background:var(--acc);border-color:var(--acc)}
+.pt.failed i,.pt.short i{border-color:var(--red)}.pt.failed em,.pt.short em{color:var(--red)}
+#parts{margin:12px 0}
+details summary{cursor:pointer;color:var(--sec);font-size:14px}
+.log{font:12px/20px ui-monospace,Consolas,Menlo,monospace;color:var(--mute);max-height:160px;overflow:auto;white-space:pre-wrap;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.acts:empty{display:none}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:500}
+.err{color:var(--red)}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+td,th{padding:12px 12px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);line-height:20px}
+th{font-weight:500;color:var(--mute);font-size:13px;padding-bottom:8px}
+tr.sure td:nth-child(2){color:var(--red);font-weight:500}tr.sure td:first-child{font-weight:600}
+.fb{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.fb textarea{margin:8px 0 12px}
+
+.list{margin-top:56px}.list>.phead{margin-bottom:8px}
+.paper{display:flex;align-items:center;gap:16px;min-height:52px;border-top:1px solid var(--line);padding:8px 0}
+.paper div{flex:1;min-width:0;overflow-wrap:anywhere}.paper time{color:var(--mute);font-size:13px;white-space:nowrap}
+.paper nav{display:flex;gap:8px}.paper .btn{height:32px;font-size:13px}
+.know{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);padding:16px 0}
+.know b{display:block;font-size:24px;line-height:32px;font-weight:500}.know span{color:var(--sec);font-size:14px}
+
+#lock{position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center;padding:24px}
+#lock .box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:var(--shadow)}
+#lock .brand{margin-bottom:28px}#lock p{margin:4px 0 20px;color:var(--sec)}
+.pin{width:100%;height:52px;font-size:24px;letter-spacing:8px;text-align:center;margin-bottom:12px}
+#lockN{margin-top:20px;color:var(--mute)}#lockN:empty,#lockE:empty{display:none}#lockE{margin-top:12px}
+
+@media (max-width:960px){.cols{grid-template-columns:minmax(0,1fr);gap:24px}aside{position:static}}
+@media (max-width:640px){.bar{height:auto;padding:12px 16px 0;flex-wrap:wrap;gap:8px 16px}.tabs{order:3;width:100%;height:44px}.status span{display:none}main{padding:24px 16px 48px}
+.rowx{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 0}.rowx>div:first-child,.rowx>label:first-child{padding:0}.panel{padding:16px}.paper{flex-wrap:wrap;gap:4px 12px}.paper div{flex-basis:100%}.know{gap:12px}}
+@media (max-width:360px){.opts{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="lock"><form class="box" onsubmit="unlock(event)">
+ <div class="brand"><svg width="44" height="20" aria-hidden="true"><use href="#mark"/></svg>Bio Paper Studio</div>
+ <h2 id="lockT">Enter your PIN</h2><p id="lockP">Your papers are locked on this computer</p>
+ <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-labelledby="lockT" autofocus><button class="go" id="lockB">Unlock</button>
+ <div id="lockE" class="err" role="alert"></div><div id="lockN"></div></form></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 44 20"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="10" r="5.25"/><circle cx="36" cy="10" r="5.25"/></g><circle cx="22" cy="10" r="6" fill="var(--acc)"/></symbol></svg>
+<header><div class="bar"><div class="brand"><svg width="44" height="20" aria-hidden="true"><use href="#mark"/></svg>Bio Paper Studio</div>
+ <nav class="tabs"><button class="on" data-tab="make">Make a paper</button><button data-tab="proof">Proofread a paper</button></nav>
+ <div class="status"><b id="ready" class="hide">Claude is ready</b><button id="signTop" class="btn hide">Sign in to Claude</button><span id="ver"></span></div></div></header>
 <main>
-<section>
- <div id="make" class="card">
-  <div class="step"><h2>1 · Exam</h2><div class="row" id="exam"></div></div>
-  <div class="step"><h2>2 · Paper type</h2><div class="row" id="type"></div></div>
-  <div class="step"><h2>3 · Difficulty</h2><div class="row" id="level"></div></div>
-  <div class="step"><h2>4 · Number of questions</h2>
-   <div class="num"><button id="minus">−</button><input id="count" type="number" min="1" max="200"><button id="plus">+</button>
-   <span class="sum" id="countHint"></span></div></div>
-  <div class="step"><h2>5 · Chapters <span id="chapHint" style="text-transform:none;letter-spacing:0"></span></h2><div class="chips" id="chapters"></div></div>
-  <div class="step"><h2>6 · File</h2><div class="row" id="format"></div>
-   <label class="check"><input type="checkbox" id="student" checked> Also make a student copy (no answers)</label></div>
-  <div class="step"><h2>Your NCERT chapter (optional)</h2><div class="drop" id="srcDrop">Only if the built-in chapter is wrong, old or missing: drop your NCERT chapter PDF here and questions will follow it instead<input type="file" id="srcFile" class="hide" accept=".pdf,.txt,.md,.docx"></div></div>
-  <div class="step"><h2>7 · Anything else? (optional)</h2><textarea id="notes" placeholder="e.g. more assertion-reason questions, focus on diagrams-in-words, avoid Mendel"></textarea></div>
-  <button class="go" id="goMake">Make paper</button><span class="sum" id="summary"></span>
- </div>
- <div id="proof" class="card hide">
-  <h2>Upload her paper (PDF, Word, image or text)</h2>
-  <div class="drop" id="drop">Drop a file here or click to choose<input type="file" id="file" class="hide" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tex,.json"></div>
-  <h2 style="margin-top:18px">…or paste it</h2><textarea id="paste" style="min-height:180px" placeholder="Paste questions, options and answer key"></textarea>
-  <p style="color:var(--mute);font-size:13.5px">Checks wrong answer keys, wrong facts, spelling and scientific names, format, repeats and balance. It only reports problems; it never rewrites her paper.</p>
-  <h2 style="margin-top:18px">Instructions (optional)</h2><textarea id="proofNotes" maxlength="1000" placeholder="e.g. major errors only · check questions 5 to 10 closely · ignore spelling · the key for Q7 looks wrong"></textarea>
-  <p style="color:var(--mute);font-size:13.5px">Wrong keys and questions with several correct answers are always reported.</p>
-  <button class="go" id="goProof">Proofread</button>
- </div>
- <div id="prog" class="card"><h2 id="progTitle">Working…</h2><div class="bar" id="bar"><i></i></div>
-  <div id="parts"></div><div class="log" id="log"></div><div class="files" id="files"></div><div id="report"></div>
-  <div id="fb" class="hide" style="margin-top:16px"><b>What should change next time?</b> <small style="color:var(--mute)">Saved and followed in every future paper. Also put your own finished papers in the BioPapers/my-style folder: their style is copied.</small><textarea id="fbT" placeholder="e.g. shorter solutions, more assertion-reason, always write the NCERT page"></textarea><div class="files"><a href="#" onclick="sendFb(event)">Save for next time</a> <span id="fbM"></span></div></div></div>
-</section>
-<aside><div class="card"><h2>Recent papers</h2><div id="papers"><span style="color:var(--mute)">None yet</span></div></div></aside>
+<div id="prog" class="panel hide" aria-live="polite"><div class="phead"><h2 id="progTitle"></h2><span id="clock" class="num"></span></div>
+ <div id="signBox" class="hide"><p class="hint" id="signMsg"></p><div class="acts"><button class="go sm" id="signGo">Sign in to Claude</button></div></div>
+ <div id="parts"></div><details id="act" class="hide"><summary>Show activity</summary><div class="log" id="log"></div></details>
+ <div id="msg" class="err"></div><div class="acts" id="files"></div><div id="report"></div>
+ <form id="fb" class="fb hide" onsubmit="sendFb(event)"><label for="fbT"><b style="font-weight:500" id="fbL">Want anything changed?</b></label>
+ <textarea id="fbT" maxlength="1000" placeholder="Shorter solutions, more assertion-reason, replace question 4"></textarea><div class="acts" style="margin-top:0"><button class="go sm" id="fbGo">Change this paper</button><button class="btn" type="button" id="fbSave" style="height:40px">Only remember it</button></div><p class="hint" id="fbM" role="status"></p></form></div>
+
+<section id="make"><h1>Make a paper</h1><div class="cols"><div>
+ <div class="rowx"><div id="l1">Exam</div><div class="opts" id="exam" role="radiogroup" aria-labelledby="l1"></div></div>
+ <div class="rowx"><div id="l2">Paper</div><div class="opts" id="type" role="radiogroup" aria-labelledby="l2"></div></div>
+ <div class="rowx"><div id="l3">Difficulty</div><div class="opts" id="level" role="radiogroup" aria-labelledby="l3"></div></div>
+ <div class="rowx"><label for="count">Questions</label><div><div class="step"><button class="sq" id="minus" aria-label="5 fewer">−</button><input id="count" type="number" min="1" max="200"><button class="sq" id="plus" aria-label="5 more">+</button><button class="link hide" id="reset"></button></div></div></div>
+ <div class="rowx"><div>Chapters</div><div><div class="chbox"><div class="top"><input type="search" id="find" placeholder="Search chapters" aria-label="Search chapters"><button class="link hide" id="clear" style="padding-right:8px">Clear</button></div><div class="chlist" id="chapters"></div></div><p class="hint" id="chapHint"></p></div></div>
+ <div class="rowx"><div id="l4">File</div><div><div class="opts" id="format" role="radiogroup" aria-labelledby="l4"></div>
+  <label class="check"><input type="checkbox" id="student" checked><span class="bub"></span>Also make a student copy without answers</label></div></div>
+ <div class="rowx"><div>Your chapter</div><div><button class="drop" id="srcDrop"><b>Add your own chapter file</b><span>Optional. Questions will follow it instead of the built-in chapter</span></button><input type="file" id="srcFile" class="hide" accept=".pdf,.txt,.md,.docx"></div></div>
+ <div class="rowx"><label for="notes">Instructions</label><div><textarea id="notes" maxlength="600" placeholder="More assertion-reason questions, fewer on Mendel"></textarea><p class="hint hide" id="notesH">Filled in from your last two papers</p></div></div>
+</div><aside><div class="sheet" id="sheet" aria-label="Preview of the paper"></div><button class="go" id="goMake">Make paper</button><p class="hint" id="goHint"></p></aside></div></section>
+
+<section id="proof" class="hide"><h1>Proofread a paper</h1><div class="cols"><div>
+ <div class="rowx"><div>Paper</div><div><button class="drop big" id="drop"><b>Drop the paper here, or click to choose</b><span>PDF, Word, photo or text, with the answer key</span></button><input type="file" id="file" class="hide" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tex,.json">
+  <label class="hint" for="paste" style="display:block;margin:16px 0 8px">Or paste the questions, options and answer key</label><textarea id="paste" style="min-height:120px"></textarea></div></div>
+ <div class="rowx"><label for="proofNotes">Instructions</label><div><div class="quick" id="quick"></div><textarea id="proofNotes" maxlength="1000" placeholder="Look hard at questions 5 to 10"></textarea><p class="hint">Wrong keys and questions with several correct answers are always reported<span id="proofH" class="hide">. Filled in from your last two checks</span></p></div></div>
+</div><aside><div class="sheet ex" aria-label="Example of a finding"><p style="color:#5d6467;margin-bottom:12px">Example of a finding</p>
+ <p><b>7.</b> Which cell organelle is the site of aerobic respiration?</p><div class="o"><span>(A) Ribosome</span><span>(B) Mitochondrion</span><span>(C) Lysosome</span><span>(D) Golgi body</span></div>
+ <div class="key"><span>Key: <span class="ring">C</span></span><span class="pen">B is correct</span></div>
+ <p style="border-top:1px solid rgba(27,29,30,.2);padding-top:12px">Confirmed: the proofreader and a separate solver both reached B. NCERT XI, Cell: The Unit of Life</p></div>
+ <button class="go" id="goProof" disabled>Proofread</button><p class="hint">You get a report. Your paper is never changed</p></aside></div></section>
+
+<section class="list"><div class="phead"><h2>Your papers</h2><span>Saved in the BioPapers folder</span></div><div id="papers"><p class="hint">Finished papers and reports appear here</p></div></section>
+<section class="list" id="learned"><div class="phead"><h2>What it has learned from you</h2><button class="link" id="mkReport">Get the report</button></div>
+ <div class="know"><div><b class="num" id="kQ">0</b><span>earlier questions it will not repeat</span></div><div><b class="num" id="kM">0</b><span>mistakes it now avoids</span></div><div><b class="num" id="kP">0</b><span>instructions it always follows</span></div></div>
+ <div id="prefs"></div><p class="hint">This stays on your computer. <button class="link" id="forget" style="font-size:13px">Forget everything</button></p></section>
 </main>
 <script>
-let EX={};
-const S={exam:"",type:"Mock",level:"Mixed",count:90,chapters:[],format:"pdf"};
-const $=id=>document.getElementById(id);
-function opts(id,list,key,after){const el=$(id);el.innerHTML="";list.forEach(([v,b,s])=>{const x=document.createElement("button");x.className="opt"+(S[key]===v?" on":"");x.innerHTML=`<b>${b}</b><small>${s}</small>`;x.onclick=()=>{S[key]=v;opts(id,list,key,after);after&&after();render()};el.appendChild(x)})}
-function chapters(){const el=$("chapters");el.innerHTML="";const groups=(EX[S.exam]||{groups:[]}).groups;
- groups.forEach(([g,l])=>{const h=document.createElement("div");h.className="grp";h.textContent=g;el.appendChild(h);l.forEach(c=>{const x=document.createElement("button");x.className="chip"+(S.chapters.includes(c)?" on":"");x.textContent=c;x.onclick=()=>{S.chapters=S.chapters.includes(c)?S.chapters.filter(y=>y!==c):[...S.chapters,c];chapters();render()};el.appendChild(x)})})}
-function defCount(){S.count=S.type==="Mock"?EX[S.exam].n:15;$("count").value=S.count}
-function render(){$("countHint").textContent=S.type==="Mock"?`Real ${S.exam} ${EX[S.exam].subject.toLowerCase()}: ${EX[S.exam].n} questions`:"DPP default: 15";
- $("chapHint").textContent=S.type==="Mock"?"(leave empty for the whole syllabus)":"(pick at least one)";
- const ch=S.chapters.length?S.chapters.length+" chapter"+(S.chapters.length>1?"s":""):"whole syllabus";
- $("summary").textContent=`${S.exam} · ${S.type} · ${S.level} · ${S.count} Qs · ${ch}`;
- $("goMake").disabled=S.type==="DPP"&&!S.chapters.length&&!SRC}
-async function all(){const l=await (await fetch("/api/exams")).json();EX={};l.forEach(e=>EX[e.name]=e);
- S.exam=(l.find(e=>e.default)||l[0]).name;S.count=EX[S.exam].n;$("count").value=S.count;
- $("tagline").textContent="Mock tests, DPPs and proofreading for "+l.map(e=>e.name).join(" · ");
- opts("exam",Object.entries(EX).map(([k,v])=>[k,k,`${v.n} Qs · ${v.summary}`]),"exam",()=>{S.chapters=[];chapters();defCount()});
- opts("type",[["Mock","Mock test","Full exam pattern"],["DPP","DPP","Chapter practice"]],"type",defCount);
- opts("level",[["Easy","Easy","NCERT direct"],["Medium","Medium","Concept + apply"],["Hard","Hard","Tricky, multi-step"],["Mixed","Mixed","30 / 50 / 20"]],"level");
- opts("format",[["pdf","PDF","Ready to print"],["tex","LaTeX","Edit in Overleaf"],["both","Both","PDF + .tex"]],"format");chapters();render()}
-$("count").oninput=e=>{S.count=Math.max(1,Math.min(200,+e.target.value||1));render()};
-$("minus").onclick=()=>{S.count=Math.max(1,S.count-5);$("count").value=S.count;render()};
-$("plus").onclick=()=>{S.count=Math.min(200,S.count+5);$("count").value=S.count;render()};
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("make").classList.toggle("hide",b.dataset.tab!=="make");$("proof").classList.toggle("hide",b.dataset.tab!=="proof")});
-let FILE=null;const drop=$("drop");drop.onclick=()=>$("file").click();
-$("file").onchange=e=>take(e.target.files[0]);drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};drop.ondragleave=()=>drop.classList.remove("on");
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");take(e.dataTransfer.files[0])};
-function take(f){if(!f)return;const r=new FileReader();r.onload=()=>{FILE={filename:f.name,filedata:r.result};drop.textContent="✓ "+f.name};r.readAsDataURL(f)}
-async function start(url,body,title){$("goMake").disabled=$("goProof").disabled=true;$("prog").style.display="block";$("progTitle").textContent=title;$("bar").style.display="block";$("log").textContent="";$("files").innerHTML="";$("report").innerHTML="";$("parts").innerHTML="";
- const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();
- if(!r.ok){done();$("log").innerHTML=`<span class="err">${j.error}</span>`;return}poll(j.id)}
-function done(){$("bar").style.display="none";$("goProof").disabled=false;render()}
-async function poll(id){const j=await (await fetch("/api/job/"+id)).json();const sec=Math.round(Date.now()/1000-j.start);
- $("parts").innerHTML=j.parts.map(p=>`<span class="pt ${p.status}">${p.status==="done"?"✓ ":p.status==="writing"?"● ":""}${esc(p.label)}</span>`).join("");$("log").textContent=j.log.slice(-8).join("\n");$("log").scrollTop=1e9;
- if(j.status==="running"){$("progTitle").textContent=`${j.stage}… ${Math.floor(sec/60)}m ${sec%60}s`;return setTimeout(()=>poll(id),2500)}
- done();$("progTitle").textContent=j.status==="done"?"Done ✓":"Something went wrong";$("fb").classList.toggle("hide",j.status!=="done");$("fbM").textContent="";
- $("files").innerHTML=j.files.map(f=>`<a href="/files/${encodeURIComponent(f)}" target="_blank">Open ${f}</a>`).join("");
- if(j.kind==="proofread"||j.status!=="done")$("report").innerHTML=md(j.result);loadPapers()}
-function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
-function md(t){const L=esc(t||"").split("\n");let h="",tb=[];const flush=()=>{if(!tb.length)return;h+="<table>"+tb.filter(r=>!/^\|?\s*:?-{3,}/.test(r)).map((r,i)=>"<tr>"+r.replace(/^\||\|$/g,"").split("|").map(c=>i?`<td>${c.trim()}</td>`:`<th>${c.trim()}</th>`).join("")+"</tr>").join("")+"</table>";tb=[]};
- L.forEach(l=>{if(l.trim().startsWith("|"))tb.push(l.trim());else{flush();if(l.trim()&&!/^FILE:/.test(l))h+=`<p>${l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</p>`}});flush();return h}
-async function loadPapers(){const p=await (await fetch("/api/papers")).json();if(!p.length)return;
- $("papers").innerHTML=p.map(x=>`<div class="paper"><div>${esc(x.name)}</div>${x.files.map(f=>`<a href="/files/${encodeURIComponent(f)}" target="_blank">${f.includes("-student")?"student ":""}${f.split(".").pop()}</a>`).join("")}</div>`).join("")}
-var SRC=null;const sd=$("srcDrop");sd.onclick=()=>$("srcFile").click();$("srcFile").onchange=e=>takeSrc(e.target.files[0]);
-sd.ondragover=e=>{e.preventDefault();sd.classList.add("on")};sd.ondragleave=()=>sd.classList.remove("on");
-sd.ondrop=e=>{e.preventDefault();sd.classList.remove("on");takeSrc(e.dataTransfer.files[0])};
-function takeSrc(f){if(!f)return;const r=new FileReader();r.onload=()=>{SRC={sourcename:f.name,sourcedata:r.result};sd.textContent="✓ "+f.name+" (questions will follow this file)";if(S.type==="DPP")$("goMake").disabled=false};r.readAsDataURL(f)}
-$("goMake").onclick=()=>start("/api/generate",{...S,...(SRC||{}),student:$("student").checked,notes:$("notes").value},`Making ${S.exam} ${S.type}…`);
-$("goProof").onclick=()=>start("/api/proofread",{...(FILE||{text:$("paste").value}),notes:$("proofNotes").value},"Proofreading…");
-function pickFile(drop,input,set){drop.onclick=()=>input.click();input.onchange=e=>set(e.target.files[0]);drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};drop.ondragleave=()=>drop.classList.remove("on");drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");set(e.dataTransfer.files[0])}}
-all().then(()=>{defCount();render()});
-async function auth(){const a=await (await fetch("/api/auth")).json();if(a.version)$("tagline").title="Version "+a.version,$("ver").textContent="v"+a.version;if(a.note)$("lockN").textContent=a.note;if(a.ok){$("lock").remove();loadPapers();return}
- if(!a.set)$("lockT").textContent="Set a PIN (4-8 digits) - only you will know it"}
-async function sendFb(e){e.preventDefault();const t=$("fbT").value.trim();if(!t)return;const r=await fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});$("fbM").textContent=r.ok?"Saved ✓ – next papers will follow this":"Could not save";if(r.ok)$("fbT").value=""}
-async function unlock(e){e.preventDefault();const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:$("pin").value})});
- if(r.ok){$("lock").remove();loadPapers()}else{$("lockE").textContent=(await r.json()).error;$("pin").value=""}}
-auth();
+const $=id=>document.getElementById(id),S={exam:"",type:"Mock",level:"Mixed",count:15,chapters:[],format:"pdf"};
+let LAST="",EX={},U={exams:{}},FILE=null,SRC=null,BUSY=false,RETRY=null;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});
+const show=(id,on)=>$(id).classList.toggle("hide",!on);
+
+function opts(id,list){$(id).innerHTML="";list.forEach(([v,b,s],i)=>{const x=document.createElement("button"),on=S[id]===v;x.className="opt"+(on?" on":"");x.setAttribute("role","radio");x.setAttribute("aria-checked",on);
+ x.innerHTML=`<span class="bub" aria-hidden="true">${"ABCDEFGH"[i]}</span><span><strong>${esc(b)}</strong><small>${esc(s)}</small></span>`;
+ x.onclick=()=>{S[id]=v;if(id==="exam"){S.chapters=[];habits()}if(id==="type")S.count=normal();draw();$(id).children[i].focus()};$(id).appendChild(x)})}
+const normal=()=>S.type==="Mock"?EX[S.exam].n:15;
+function habits(){const h=U.exams[S.exam];S.count=normal();if(!h)return;["type","level","format"].forEach(k=>{if(h[k])S[k]=h[k]});S.count=h.count||normal();if("student" in h)$("student").checked=!!h.student}
+function chapters(){const q=$("find").value.trim().toLowerCase(),el=$("chapters");el.innerHTML="";
+ EX[S.exam].groups.forEach(([g,l])=>{const m=l.filter(c=>c.toLowerCase().includes(q));if(!m.length)return;const h=document.createElement("h3");h.textContent=g;el.appendChild(h);
+  m.forEach(c=>{const x=document.createElement("button"),on=S.chapters.includes(c);x.className="ch"+(on?" on":"");x.setAttribute("role","checkbox");x.setAttribute("aria-checked",on);x.innerHTML='<span class="bub"></span>'+esc(c);
+   x.onclick=()=>{const t=el.scrollTop,i=[...el.children].indexOf(x);S.chapters=on?S.chapters.filter(y=>y!==c):[...S.chapters,c];draw();el.scrollTop=t;el.children[i].focus({preventScroll:true})};el.appendChild(x)})});
+ if(!el.children.length)el.innerHTML='<p class="hint" style="padding:0 8px">No chapter matches</p>'}
+function omr(n){const c=n>60?5:n>30?4:3,m=Math.min(n,100),r=Math.ceil(m/c),w=300/c;let h="";
+ for(let i=0;i<m;i++){const x=Math.floor(i/r)*w,y=(i%r)*10+6;h+=`<text x="${x+9}" y="${y+2}" text-anchor="end">${i+1}</text>`;for(let k=0;k<4;k++)h+=`<circle cx="${x+17+k*9.5}" cy="${y}" r="3.2" fill="none" stroke="#1b1d1e" stroke-opacity=".5" stroke-width=".7"/>`}
+ return `<div class="omr"><svg viewBox="0 0 300 ${r*10+2}" aria-hidden="true">${h}</svg></div>`}
+function sheet(){const e=EX[S.exam],full=S.type==="Mock"&&S.count===e.n,ch=S.chapters;
+ const sub=(S.type==="Mock"?"Mock test":"Practice problems")+", "+(ch.length?ch.slice(0,3).join(", ")+(ch.length>3?` and ${ch.length-3} more`:""):S.type==="Mock"?"full syllabus":SRC?SRC.sourcename:"choose a chapter");
+ $("sheet").innerHTML=`<h2>${esc(S.exam)} ${esc(e.subject)}</h2><p class="sub">${esc(sub)}</p><div class="meta"><span>Questions: ${S.count}</span><span>${full&&e.time?"Time: "+esc(e.time):"Level: "+S.level}</span></div>`
+ +(full?e.sections.map(([n,t,m,c])=>`<div class="sec"><span>${esc(n)}</span><span>${c} ${esc(t)}, ${m} ${m===1?"mark":"marks"}</span></div>`).join(""):"")+omr(S.count)}
+function draw(){opts("exam",Object.values(EX).map(e=>[e.name,e.name,`${e.n} questions, ${e.summary}`]));
+ opts("type",[["Mock","Mock test","The full exam pattern"],["DPP","DPP","Practice on chosen chapters"]]);
+ opts("level",[["Easy","Easy","Straight from NCERT"],["Medium","Medium","Concept and application"],["Hard","Hard","Tricky, several steps"],["Mixed","Mixed","30% easy, 50% medium, 20% hard"]]);
+ opts("format",[["pdf","PDF","Ready to print"],["tex","LaTeX","To edit in Overleaf"],["both","Both","PDF and LaTeX"]]);chapters();
+ if(document.activeElement!==$("count"))$("count").value=S.count;show("reset",S.count!==normal());$("reset").textContent=S.type==="Mock"?`Use the real ${normal()}`:`Use ${normal()}`;
+ show("clear",S.chapters.length);$("clear").textContent=`Clear ${S.chapters.length}`;
+ $("chapHint").textContent=S.type==="Mock"?(S.chapters.length?"":"None chosen: the whole syllabus is covered"):(S.chapters.length||SRC?"":"Choose at least one for a DPP");
+ const need=S.type==="DPP"&&!S.chapters.length&&!SRC;$("goMake").disabled=BUSY||need;$("goHint").textContent=need?"Choose a chapter first":BUSY?"One paper at a time":"Every question is solved again without the key before you get it";
+ $("goProof").disabled=BUSY||!(FILE||$("paste").value.trim());sheet()}
+$("count").oninput=e=>{S.count=Math.max(1,Math.min(200,+e.target.value||1));draw()};$("count").onblur=()=>$("count").value=S.count;
+$("minus").onclick=()=>{S.count=Math.max(1,S.count-5);draw()};$("plus").onclick=()=>{S.count=Math.min(200,S.count+5);draw()};
+$("reset").onclick=()=>{S.count=normal();draw()};$("find").oninput=chapters;$("clear").onclick=()=>{S.chapters=[];draw()};$("paste").oninput=()=>$("goProof").disabled=BUSY||!(FILE||$("paste").value.trim());
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));show("make",b.dataset.tab==="make");show("proof",b.dataset.tab==="proof")});
+["Major errors only","Ignore spelling","Check facts against NCERT"].forEach(t=>{const x=document.createElement("button");x.className="btn";x.textContent=t;x.onclick=()=>{const n=$("proofNotes"),v=n.value.trim();if(!v.toLowerCase().includes(t.toLowerCase()))n.value=v?v.replace(/[.,;]$/,"")+", "+t.toLowerCase():t;n.focus()};$("quick").appendChild(x)});
+function picker(d,i,done){const el=$(d),inp=$(i);const take=f=>{if(!f)return;const r=new FileReader();r.onload=()=>{el.classList.add("has");el.innerHTML=`<b>${esc(f.name)}</b><span>Click to choose another file</span>`;done(f.name,r.result);draw()};r.readAsDataURL(f)};
+ el.onclick=()=>inp.click();inp.onchange=e=>take(e.target.files[0]);el.ondragover=e=>{e.preventDefault();el.classList.add("over")};el.ondragleave=()=>el.classList.remove("over");el.ondrop=e=>{e.preventDefault();el.classList.remove("over");take(e.dataTransfer.files[0])}}
+picker("drop","file",(n,d)=>FILE={filename:n,filedata:d});picker("srcDrop","srcFile",(n,d)=>SRC={sourcename:n,sourcedata:d});
+$("goMake").onclick=()=>start("/api/generate",{...S,...(SRC||{}),student:$("student").checked,notes:$("notes").value},`Making your ${S.exam} ${S.type==="Mock"?"mock test":"DPP"}`);
+$("goProof").onclick=()=>start("/api/proofread",{...(FILE||{text:$("paste").value}),notes:$("proofNotes").value},"Proofreading your paper");
+
+async function start(url,body,title){BUSY=true;draw();show("prog",true);["signBox","act","fb"].forEach(i=>show(i,false));["parts","files","report","msg","clock"].forEach(i=>$(i).innerHTML="");$("progTitle").textContent=title;$("prog").scrollIntoView({block:"center"});
+ let r,j;try{r=await post(url,body);j=await r.json()}catch(e){return fail("The app is not running. Open Paper Studio from the Desktop again")}
+ if(j.signin)return askSignIn(()=>start(url,body,title));if(!r.ok)return fail(j.error);poll(j.id)}
+function fail(t){BUSY=false;draw();$("progTitle").textContent="That did not work";$("msg").textContent=t}
+function askSignIn(then){BUSY=false;draw();RETRY=then;show("prog",true);show("signBox",true);$("signGo").disabled=false;$("msg").textContent="";$("progTitle").textContent="Sign in to Claude to continue";$("signMsg").textContent="You do this once on this computer. Your browser opens, and you approve it with your own Claude account";$("prog").scrollIntoView({block:"center"})}
+$("signTop").onclick=()=>askSignIn(null);
+$("signGo").onclick=async()=>{$("signGo").disabled=true;const r=await post("/api/signin");if(!r.ok){$("msg").textContent=(await r.json()).error;$("signGo").disabled=false;return}
+ $("signMsg").textContent="Approve it in the browser page that opened. This continues by itself";const end=Date.now()+6e5;
+ (async function look(){if(await claude()){show("signBox",false);const t=RETRY;RETRY=null;if(t)t();else show("prog",false);return}
+  if(Date.now()<end)setTimeout(look,3000);else{$("signMsg").textContent="Not signed in yet. Try again";$("signGo").disabled=false}})()};
+async function claude(){try{const c=await (await fetch("/api/claude")).json();show("ready",c.signed_in);show("signTop",!c.signed_in);return c.signed_in}catch(e){return false}}
+const WORD={waiting:"Waiting",writing:"Working",retrying:"Trying again",done:"Done",failed:"Did not finish",short:"Incomplete"};
+async function poll(id){let j;try{const r=await fetch("/api/job/"+id);if(!r.ok)throw 0;j=await r.json()}catch(e){return fail("Lost contact with the app. Open Paper Studio from the Desktop again")}
+ const s=Math.max(0,Math.round(Date.now()/1000-j.start));$("clock").textContent=`${Math.floor(s/60)} min ${s%60} s`;
+ $("parts").innerHTML=j.parts.map(p=>`<div class="pt ${esc(p.status)}"><i></i>${esc(p.label)}<em>${WORD[p.status]||esc(p.status)}</em></div>`).join("");show("act",j.log.length);$("log").textContent=j.log.slice(-30).join("\n");$("log").scrollTop=1e9;
+ if(j.status==="running"){$("progTitle").textContent=j.stage;return setTimeout(()=>poll(id),2500)}
+ BUSY=false;draw();const ok=j.status==="done",proof=j.kind==="proofread";$("progTitle").textContent=!ok?"That did not work":j.stage!=="Done"?j.stage:proof?"Your report is ready":j.kind==="revise"?"Your changed paper is ready":"Your paper is ready";
+ $("files").innerHTML=j.files.map((f,i)=>`<a class="btn${i?"":" main"}" href="/files/${encodeURIComponent(f)}" target="_blank">${label(f)}</a>`).join("");$("report").innerHTML=proof||!ok||j.kind==="revise"?md(j.result):"";show("fb",ok);LAST=proof?"":j.files[0]||"";show("fbGo",!!LAST);$("fbL").textContent=LAST?"Want anything changed?":"What should it do differently next time?";$("fbM").textContent=LAST?"It makes the change and remembers your taste, so the next paper starts that way":"";refresh()}
+function label(f){const e=f.split(".").pop(),st=f.includes("-student");return e==="pdf"?(st?"Student copy":"Open PDF"):e==="tex"?(st?"Student LaTeX":"LaTeX"):e==="md"?"Report":e.toUpperCase()}
+function md(t){let h="",tb=[];const flush=()=>{if(!tb.length)return;h+='<div class="tw"><table>'+tb.filter(r=>!/^\|?\s*:?-{3,}/.test(r)).map((r,i)=>`<tr${/\|\s*Confirmed/.test(r)?' class="sure"':""}>`+r.replace(/^\||\|$/g,"").split("|").map(c=>i?`<td>${c.trim()}</td>`:`<th>${c.trim()}</th>`).join("")+"</tr>").join("")+"</table></div>";tb=[]};
+ esc(t||"").split("\n").forEach(l=>{if(l.trim().startsWith("|"))tb.push(l.trim());else{flush();if(l.trim()&&!/^(FILE:|# )/.test(l))h+=`<p>${l.replace(/^- /,"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>`}});flush();return h}
+const NAMES={iat:"IAT",nest:"NEST",neet:"NEET",iit:"IIT",jam:"JAM",dpp:"DPP",mock:"mock"};
+function nice(n){const m=n.match(/^(.*?)-(\d{4})-(\d\d)-(\d\d)(?:-(\d+))?$/);if(!m)return[n,""];const d=new Date(m[2],m[3]-1,m[4]).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+ const t=m[1]==="proofread"?"Proofread report":m[1]==="learning-report"?"Learning report":m[1].split("-").map(w=>NAMES[w]||w).join(" ");return[t[0].toUpperCase()+t.slice(1)+(m[5]&&m[5].length<4?` (${m[5]})`:""),m[5]&&m[5].length===6?`${d}, ${m[5].slice(0,2)}:${m[5].slice(2,4)}`:d]}
+async function papers(){const r=await fetch("/api/papers");if(!r.ok)return;const p=await r.json();if(!p.length)return;
+ $("papers").innerHTML=p.map(x=>{const[n,d]=nice(x.name);return`<div class="paper"><div>${esc(n)}</div><time>${esc(d)}</time><nav>${x.files.sort((a,b)=>a.includes("-student")-b.includes("-student")).map(f=>`<a class="btn" href="/files/${encodeURIComponent(f)}" target="_blank">${label(f).replace("Open ","")}</a>`).join("")}</nav></div>`}).join("")}
+async function learned(first){const r=await fetch("/api/learned");if(!r.ok)return;U=await r.json();$("kQ").textContent=U.questions.toLocaleString("en-IN");$("kM").textContent=U.mistakes;$("kP").textContent=U.prefs.length;
+ $("prefs").innerHTML="";U.prefs.forEach(p=>{const d=document.createElement("div");d.className="paper";d.innerHTML=`<div>${esc(p.replace(/^- [\d-]+: /,""))}</div><button class="btn">Remove</button>`;d.lastChild.onclick=async()=>{await post("/api/forget",{pref:p});learned()};$("prefs").appendChild(d)});
+ if(!first)return;if(EX[U.last_exam])S.exam=U.last_exam;habits();if(U.make_note){$("notes").value=U.make_note;show("notesH",true)}if(U.proof_note){$("proofNotes").value=U.proof_note;show("proofH",true)}draw()}
+const refresh=()=>{papers();learned()};
+$("mkReport").onclick=async()=>{const r=await post("/api/report");if(!r.ok)return;const f=(await r.json()).file;papers();const a=document.createElement("a");a.href="/files/"+encodeURIComponent(f);a.download=f;a.click()};
+$("forget").onclick=async()=>{if(confirm("Forget your usual choices, the mistakes it avoids and your saved instructions? Your papers stay.")){await post("/api/forget",{all:true});learned()}};
+function sendFb(e){e.preventDefault();const t=$("fbT").value.trim();if(t&&LAST){$("fbT").value="";start("/api/revise",{file:LAST,change:t},"Changing the paper")}}
+$("fbSave").onclick=async()=>{const t=$("fbT").value.trim();if(!t)return;const r=await post("/api/feedback",{text:t});$("fbM").textContent=r.ok?"Saved. The next papers will follow it":"Could not save";if(r.ok){$("fbT").value="";learned()}};
+async function open(){$("lock").remove();claude();papers();learned(true)}
+async function unlock(e){e.preventDefault();const r=await post("/api/login",{pin:$("pin").value});if(r.ok)open();else{$("lockE").textContent=(await r.json()).error;$("pin").value="";$("pin").focus()}}
+(async()=>{const l=await (await fetch("/api/exams")).json();l.forEach(e=>EX[e.name]=e);S.exam=(l.find(e=>e.default)||l[0]).name;S.count=normal();draw();
+ const a=await (await fetch("/api/auth")).json();$("ver").textContent=a.version?"Version "+a.version:"";$("lockN").textContent=a.note||"";if(a.ok)return open();
+ if(!a.set){$("lockT").textContent="Choose a PIN";$("lockP").textContent="4 to 8 digits. It keeps your papers private on this computer";$("lockB").textContent="Set PIN"}})();
 </script></body></html>

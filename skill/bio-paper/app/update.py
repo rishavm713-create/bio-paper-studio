@@ -9,7 +9,9 @@ import hashlib, io, json, os, re, shutil, socket, subprocess, tempfile, time, ur
 REPO = "rishavm713-create/bio-paper-studio"
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_ZIP = 50_000_000
-NEEDED = ("SKILL.md", "VERSION", "render.py", "figures.py", "app/server.py", "app/cli.py", "app/update.py", "app/index.html")
+NEEDED = ("SKILL.md", "VERSION", "render.py", "figures.py", "app/server.py", "app/cli.py", "app/update.py", "app/learn.py", "app/index.html")
+# files of older versions that must go when a newer one is installed
+REMOVED = ("references/exams/neet-chemistry.json", "references/profiles/neet-chemistry.md", "references/subjects/chemistry/subject.json")
 
 
 def version(skill=SKILL):
@@ -97,6 +99,12 @@ def install(files, skill):
             else:
                 os.chmod(tmp, 0o644)
             os.replace(tmp, p)
+        for n in REMOVED:
+            p = os.path.join(skill, *n.split("/"))
+            if n not in files and os.path.isfile(p):
+                with open(p, "rb") as f:
+                    old[p] = f.read()
+                os.remove(p)
     except BaseException:
         for p, b in old.items():
             try:

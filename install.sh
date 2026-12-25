@@ -29,6 +29,7 @@ fi
 mkdir -p "$SKILL" "$HOME/BioPapers"
 cp -R "$SRC/skill/bio-paper/." "$SKILL/"       # keeps your own extra references
 mkdir -p "$SKILL/references"
+rm -f "$SKILL/references/exams/neet-chemistry.json" "$SKILL/references/profiles/neet-chemistry.md" "$SKILL/references/subjects/chemistry/subject.json"  # no longer offered
 for f in "$SRC/references/"*; do               # NCERT and past papers come from the official sites (step 4)
   [ -f "$SRC/references/bundled.txt" ] && { cp -R "$f" "$SKILL/references/"; continue; }  # the all-in-one zip has them
   case "${f##*/}" in ncert|papers) ;; *) cp -R "$f" "$SKILL/references/" ;; esac

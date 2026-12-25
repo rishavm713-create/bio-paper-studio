@@ -109,7 +109,6 @@ This catches many mistakes, not all of them. Read every paper once before it goe
 | Exam | Full mock | Marking |
 |---|---|---|
 | NEET Biology | 90 MCQ (Botany 45, Zoology 45) | +4 / −1 |
-| NEET Chemistry | 45 MCQ | +4 / −1 |
 | IAT (IISER), biology | 15 MCQ | +4 / −1 |
 | NEST, biology | 20, mostly MCQ with a few multiple-correct | +3 / −1, multiple-correct +4 |
 | IIT JAM Biotechnology | 50 (MCQ 25, MSQ 8, NAT 17) | As in the JAM brochure |
@@ -120,7 +119,7 @@ This catches many mistakes, not all of them. Read every paper once before it goe
 No code changes: the app builds its exam list, subjects and chapters from data files.
 
 1. **New subject** (skip if it exists): make `references/subjects/<subject>/subject.json` with `name`, `book` (e.g. `NCERT`), `text_dir` (where the chapter text lives, relative to `references/`), `text_names`, and `chapters`: a list of `{"name", "group", "tags"}` (group is the heading in the app, e.g. `Class 11`; tags are optional, e.g. `organic`). Add each chapter's official PDF link to `references/sources.json` with the same path, and `get_references.py` downloads it.
-2. **New exam**: copy `references/exams/neet-chemistry.json` to `references/exams/<exam>.json` and edit it:
+2. **New exam**: copy `references/exams/neet.json` to `references/exams/<exam>.json` and edit it:
    - `name`, `order` (position in the app), `subject_label`, `summary` (short marking text under the button)
    - `sections`: `{"name", "type": "MCQ"|"MSQ"|"NAT", "marks", "count"}`, optional `pool` to limit a section to some chapters
    - `time`, `marking`, `minutes_per_question` (for DPPs and short papers)

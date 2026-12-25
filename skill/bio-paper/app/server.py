@@ -4,7 +4,7 @@ Run: python3 ~/.claude/skills/paper-studio/app/server.py   (opens http://127.0.0
 Only listens on this computer. Papers are written to ~/BioPapers.
 Big papers are written by several Claude Code writers in parallel, then one reviewer checks and renders.
 """
-import base64, hashlib, hmac, io, json, secrets, sys, os, random, re, shutil, subprocess, tempfile, threading, time, uuid, webbrowser, zipfile
+import base64, hashlib, hmac, io, json, secrets, shlex, sys, os, random, re, shutil, subprocess, tempfile, threading, time, uuid, webbrowser, zipfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -12,6 +12,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import learn  # noqa: E402
 import update as updater  # noqa: E402
 
 PORT = 8765
@@ -206,6 +207,7 @@ def writer_prompt(d, p, path):
         out.append("MSQ answers have one or more correct options, written like 'A, C'. Vary how many are correct.")
     if d.get("notes"):
         out.append("Extra request from the teacher: " + d["notes"])
+    out += learn.for_writer(OUT, d["exam"], p["chapters"])
     out.append(f'Save ONLY this JSON to {path}: {{"questions": [{{"type": "{p["type"]}", "marks": {p["marks"]}, '
                '"q": "...", "options": ["...", "...", "...", "..."], "answer": "B", "solution": "..."}]}. '
                "Then reply DONE.")
@@ -256,6 +258,20 @@ def clean_env():
 SIGNED_IN = False
 
 
+def open_sign_in():
+    """Claude Code's own sign-in, in a window of its own: it opens the browser, and nothing passes through this app."""
+    if os.name == "nt":
+        subprocess.Popen([CLAUDE, "auth", "login"], env=clean_env(), creationflags=0x10)  # new console window
+    elif sys.platform == "darwin":
+        fd, path = tempfile.mkstemp(prefix="paper-studio-sign-in-", suffix=".command")
+        with os.fdopen(fd, "w") as f:
+            f.write(f'#!/bin/bash\nrm -f "$0"\n{shlex.quote(CLAUDE)} auth login\n')
+        os.chmod(path, 0o700)
+        subprocess.Popen(["open", "-a", "Terminal", path])
+    else:
+        raise OSError("run  claude auth login  in a terminal")
+
+
 def signed_in():
     """True when Claude Code can run here; checked once, before the first job, so a missing sign-in fails fast."""
     global SIGNED_IN
@@ -272,6 +288,14 @@ def signed_in():
 PREFS = os.path.join(os.path.dirname(PINF), "preferences.md")   # what the teacher asked to change, kept across papers
 MY_STYLE = os.path.join(OUT, "my-style")                         # her own finished papers/solutions, used as style examples
 LEARN_TAGS = ("part ", "write ", "solve ", "review")
+
+
+def read_prefs():
+    try:
+        with open(PREFS, encoding="utf-8") as f:
+            return [x.rstrip() for x in f if x.strip()]
+    except OSError:
+        return []
 
 
 def teacher_notes():
@@ -522,7 +546,7 @@ def generate(jid, d):
     spec = importlib.util.spec_from_file_location("render", RENDER)
     render = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(render)
-    warns = render.check(paper)
+    warns = render.check(paper) + learn.repeats([q for s in paper["sections"] for q in s["questions"]], OUT, path)
 
     job["stage"] = "Solving the paper blind (without the key)"
     job["parts"].append({"label": "Blind solver", "status": "writing"})
@@ -562,6 +586,9 @@ def generate(jid, d):
             render.check(fixed)
             render.build(fixed)
             write_json(path, fixed)
+            pairs = zip([q for x in paper["sections"] for q in x["questions"]], [q for x in fixed["sections"] for q in x["questions"]])
+            learn.mistakes("Wrong key at first: " + str(a["q"]) for a, b in pairs
+                           if a.get("q") == b.get("q") and norm_ans(a.get("answer", "")) != norm_ans(b.get("answer", "")))
         except Exception as err:  # any malformed model JSON
             job["log"].append(f"[review] edited paper rejected ({type(err).__name__}); kept the unreviewed one")
             res = (res or "") + "\n\nThe reviewer's file was not usable, so this paper is unreviewed: check it yourself."
@@ -576,6 +603,97 @@ def generate(jid, d):
     files = outputs(base, d["format"], d["student"])
     job.update(files=files, result=res, status="done" if files else "error",
                stage="Done" if files else "Could not make the files")
+
+
+def save_pref(text):
+    """Add one standing instruction, unless it is already there."""
+    text = " ".join(str(text).split())[:1000]
+    if text and all(text.lower() not in x.lower() for x in read_prefs()):
+        os.makedirs(os.path.dirname(PREFS), exist_ok=True)
+        with open(PREFS, "a", encoding="utf-8") as f:
+            f.write(f"- {time.strftime('%Y-%m-%d')}: {text}\n")
+        return True
+    return False
+
+
+def revise(jid, d):
+    """Change a finished paper as the teacher asks, into a new file, and learn the taste behind the change."""
+    job, src = JOBS[jid], d["paper"]
+    with open(src, encoding="utf-8") as f:
+        paper = json.load(f)
+    old = os.path.splitext(src)[0]
+    fmt = "both" if os.path.isfile(old + ".pdf") and os.path.isfile(old + ".tex") else "tex" if os.path.isfile(old + ".tex") else "pdf"
+    student = any(os.path.isfile(f"{old}-student{e}") for e in (".pdf", ".tex"))
+    render = load_render()
+    job["stage"] = "Changing the paper"
+    job["parts"] = [{"label": "Editor", "status": "writing"}]
+    known = "\n".join(read_prefs())
+    with scratch_dir() as s:
+        copy = os.path.join(s, "changed.json")
+        write_json(copy, paper)
+        prompt = (f"Follow the rules in {SKILL_MD}. Do not ask questions. {copy} is a finished paper. The teacher wants this "
+                  f"change: {d['change']}\n\nEdit that file directly and leave everything the change does not touch exactly as it is. "
+                  "Solve every question you write or alter, and keep one correct answer with a matching key and solution.\n"
+                  'Then add one top-level field "preference" to the same file: the general rule behind the change, in one short '
+                  "sentence that would help with any future paper, for example \"Keep solutions to two lines\". Use \"\" when the "
+                  "change is only about this paper (such as replacing one question), or when one of these known rules already says it:\n"
+                  f"{known or '(none)'}\n\nReply with one short line saying what you changed.")
+        rc, res = run_claude(job, prompt, s, "change")
+        try:
+            new = read_json(copy)
+            pref = str(new.pop("preference", "") or "")
+            new = dict(paper, **{k: new[k] for k in ("title", "level", "time", "marking", "instructions", "sections") if k in new})
+            warns = render.check(new)
+            render.build(new)
+        except Exception as e:  # any malformed model JSON
+            job["parts"][-1]["status"] = "failed"
+            job.update(status="error", stage="Failed", result=f"The change could not be made ({type(e).__name__}). Your paper is as it was.")
+            return
+    if new["sections"] == paper["sections"] and all(new.get(k) == paper.get(k) for k in ("title", "time", "marking", "instructions")):
+        job["parts"][-1]["status"] = "failed"
+        job.update(status="error", stage="Failed", result="Nothing was changed. Try saying it in another way.")
+        return
+    job["parts"][-1]["status"] = "done"
+    root, n = re.sub(r"(-\d{4}-\d\d-\d\d)-\d+$", r"\1", old), 2
+    while os.path.exists(f"{root}-{n}.json"):
+        n += 1
+    path = f"{root}-{n}.json"
+    write_json(path, new)
+
+    job["stage"] = "Solving the changed paper without the key"
+    job["parts"].append({"label": "Blind solver", "status": "writing"})
+    keys, blind = {}, json.loads(json.dumps(new))
+    for sec in blind["sections"]:
+        for q in sec["questions"]:
+            keys[str(len(keys) + 1)] = q.pop("answer", "")
+            q.pop("solution", None)
+    with scratch_dir() as s:
+        bpath, bans = os.path.join(s, "blind.json"), os.path.join(s, "blind-answers.json")
+        write_json(bpath, blind)
+        rc, _ = run_claude(job, blind_prompt(f"The paper is {bpath} (questions are numbered in order from 1).", bans), s, "blind")
+        try:
+            warns += [f"Q{q}: the key says {k}, a separate solve got {m}. Check this one" for q, k, m in compare(keys, read_json(bans))]
+            job["parts"][-1]["status"] = "done" if rc == 0 else "failed"
+        except (OSError, ValueError, AttributeError):
+            job["parts"][-1]["status"] = "failed"
+            warns.append("The changed paper was not solved a second time: check the changed keys yourself")
+    if save_pref(pref):
+        res = (res or "") + f"\n\n**Remembered for next time:** {pref}"
+    if warns:
+        res = (res or "") + "\n\n**Please check:**\n" + "\n".join("- " + w for w in warns[:12])
+    base = os.path.splitext(path)[0]
+    for extra in ([f"--format={fmt}"], ["--no-key"] if student else None):
+        if extra:
+            subprocess.run([PY, RENDER, path] + extra, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    files = outputs(base, fmt, student)
+    job.update(files=files, result=res, status="done" if files else "error", stage="Done" if files else "Could not make the files")
+
+
+def paper_json(name):
+    """The saved paper behind one of its files, or None."""
+    base = os.path.splitext(os.path.basename(str(name)))[0].removesuffix("-student")
+    p = os.path.join(OUT, base + ".json")
+    return p if base and not base.startswith(".") and os.path.isfile(p) else None
 
 
 def load_render():
@@ -744,6 +862,8 @@ def proofread(jid, d):
     order = {n: i for i, n in enumerate(nos)}
     rows.sort(key=lambda r: ({"Confirmed": 0, "Error": 1, "Check": 2}.get(r["status"], 3),
                              TYPE_RANK.get(r.get("type"), 9), order.get(r["q"], 999)))
+    learn.mistakes(f"{r.get('type')}: {r.get('problem')} ({r.get('fix')})" for r in rows
+                   if r["status"] == "Confirmed" and r.get("type") in ("key", "fact"))
     cell = lambda x: str(x or "").replace("|", "/").replace("\n", " ")
     md = [f"# Proofread report: {os.path.basename(path) if path else 'pasted paper'}", "",
           f"{len(qs)} questions read. Each was checked by a proofreader, and every key was also solved blind by a "
@@ -835,7 +955,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, f.read(), "text/html; charset=utf-8")
         if path == "/api/exams":  # pattern data only, nothing private
             return self.send(200, [{"name": k, "n": sum(g[3] for g in e["layout"]), "summary": e.get("summary", ""),
-                                    "subject": e["subject_label"], "default": bool(e.get("default")),
+                                    "subject": e["subject_label"], "time": e.get("time", ""), "marking": e.get("marking", ""),
+                                    "sections": e["layout"], "default": bool(e.get("default")),
                                     "groups": chapter_groups(e)} for k, e in EXAMS.items()])
         if path == "/api/auth":
             note = os.path.join(os.path.dirname(PINF), "note.txt")  # private dedication, never in the repo
@@ -843,6 +964,12 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"set": os.path.isfile(PINF), "ok": self.authed(), "note": msg, "version": updater.version()})
         if not self.authed():
             return self.send(401, {"error": "locked"})
+        if path == "/api/claude":  # is Claude Code ready on this computer?
+            return self.send(200, {"signed_in": signed_in(), "current": has_restricted()})
+        if path == "/api/learned":
+            m = learn.load()
+            return self.send(200, dict(learn.usual(m), prefs=read_prefs(), mistakes=len(m.get("mistakes", [])),
+                                       questions=len(learn.asked(OUT))))
         if path == "/api/papers":
             return self.send(200, list_papers())
         if path.startswith("/api/job/"):
@@ -884,12 +1011,28 @@ class H(BaseHTTPRequestHandler):
             text = " ".join(str(d.get("text", "")).split())[:1000]
             if not text:
                 return self.send(400, {"error": "Write what should change first"})
-            os.makedirs(os.path.dirname(PREFS), exist_ok=True)
-            with open(PREFS, "a", encoding="utf-8") as f:
-                f.write(f"- {time.strftime('%Y-%m-%d')}: {text}\n")
+            save_pref(text)
             return self.send(200, {"ok": True})
         if not self.authed():
             return self.send(401, {"error": "locked"})
+        if self.path == "/api/forget":
+            if d.get("all") is True:
+                for f in (learn.FILE, PREFS):
+                    if os.path.isfile(f):
+                        os.remove(f)
+            else:
+                keep = [x for x in read_prefs() if x != d.get("pref")]
+                with open(PREFS, "w", encoding="utf-8") as f:
+                    f.write("".join(x + "\n" for x in keep))
+            return self.send(200, {"ok": True})
+        if self.path == "/api/report":
+            return self.send(200, {"file": os.path.basename(learn.report(OUT, read_prefs()))})
+        if self.path == "/api/signin":
+            try:
+                open_sign_in()
+            except OSError as e:
+                return self.send(400, {"error": f"Could not open the sign-in window: {e}"})
+            return self.send(200, {"ok": True})
         if self.path == "/api/generate":
             if d.get("exam") not in EXAMS or d.get("type") not in TYPES or d.get("level") not in LEVELS \
                     or d.get("format", "pdf") not in FORMATS:
@@ -927,13 +1070,19 @@ class H(BaseHTTPRequestHandler):
                 d.pop("path", None)  # never take a file path from the request
             d["notes"] = clean(d.get("notes", ""), 1000)
             target = proofread
+        elif self.path == "/api/revise":
+            d = {"paper": paper_json(d.get("file", "")), "change": clean(d.get("change", ""), 1000)}
+            if not d["paper"] or not d["change"]:
+                return self.send(400, {"error": "Write what to change"})
+            target = revise
         else:
             return self.send(404, {"error": "unknown"})
         if not has_restricted():
             return self.send(400, {"error": UPDATE_MSG})
         if not signed_in():
-            return self.send(400, {"error": "Claude Code is not signed in on this computer. Open Terminal (Mac) or "
-                                            "PowerShell (Windows), type  claude  and sign in, then try again."})
+            return self.send(400, {"signin": True, "error": "Sign in to Claude first"})
+        if target is not revise:
+            learn.used("make" if target is generate else "proof", d)
         jid = uuid.uuid4().hex[:10]
         JOBS[jid] = {"id": jid, "kind": self.path[5:], "status": "running", "stage": "Starting", "log": [],
                      "parts": [], "result": "", "files": [], "start": time.time()}

@@ -21,6 +21,12 @@ def reply_for(prompt):
             {"type": kind, "marks": 4, "q": f"Test {tag} number {i}: which organelle of *Homo sapiens* makes ATP → β-form?",
              "options": [f"Choice {tag} {i} {x}" for x in "wxyz"], "answer": a, "solution": f"Mitochondria, reason {i}."}
             for i, a in enumerate(ans)]}, ensure_ascii=False)
+    m = re.search(r"Do not ask questions\. (.+?changed\.json) is a finished paper", prompt)
+    if m:
+        with open(m.group(1), encoding="utf-8") as f:
+            p = json.load(f)
+        p["sections"][0]["questions"][0]["solution"] = "Short."
+        return m.group(1), json.dumps(dict(p, preference="Keep solutions to two lines"), ensure_ascii=False)
     m = re.search(r"Save only a JSON object to (.+?\.json), question number", prompt)
     if m:
         return m.group(1), '{"1": "B"}'
@@ -128,6 +134,25 @@ for p in pdfs:
     with open(p, "rb") as f:
         assert f.read(5) == b"%PDF-" and os.path.getsize(p) > 10000, p
 assert sum(1 for c in CALLS if c["results"]) >= 3, "Claude Code wrote no files"
+
+# a change makes a new file, leaves the old one alone, and is learned
+first = app.paper_json(job["files"][0])
+with open(first, encoding="utf-8") as f:
+    before = f.read()
+job = run("/api/revise", {"file": job["files"][0], "change": "make the solutions shorter"})
+changed = app.paper_json(job["files"][0])
+with open(first, encoding="utf-8") as f:
+    assert f.read() == before and changed != first, "the original paper was altered"
+assert len(job["files"]) == 3 and "Remembered for next time" in job["result"], job
+assert any("Keep solutions to two lines" in x for x in app.read_prefs())
+run("/api/generate", {"exam": exam, "type": "DPP", "level": "Hard", "count": 5, "chapters": ["Cell"], "notes": "more diagrams"})
+w = [c["text"] for c in CALLS if "Save ONLY this JSON" in c["text"]][-1]
+assert "Keep solutions to two lines" in w, "the learned rule did not reach the writers"
+assert "Questions already asked" in w and "which organelle" in w, "earlier questions did not reach the writers"
+learned = json.loads(call("/api/learned"))
+assert learned["last_exam"] == exam and learned["exams"][exam]["type"] == "DPP" and learned["questions"] >= 15, learned
+r = json.loads(call("/api/report", {}))["file"]
+assert "Keep solutions to two lines" in call("/files/" + r).decode(), "learning report is incomplete"
 
 b = io.BytesIO()
 with zipfile.ZipFile(b, "w") as z:

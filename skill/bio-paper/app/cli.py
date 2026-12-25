@@ -4,6 +4,9 @@
     cli.py generate --exam IAT --type Mock --level Mixed [--count 15] [--chapters "A; B"] [--format pdf|tex|both]
                     [--student] [--notes "..."] [--source chapter.pdf]
     cli.py proofread --file paper.pdf [--notes "major errors only"]
+    cli.py revise --file PAPER.pdf --change "..."   changes a finished paper into a new file and learns the taste behind it
+    cli.py prefer "..."  remembers one general rule for every later paper
+    cli.py learned       saves and prints the report of what the app has learned from earlier papers
     cli.py wait JOB      waits up to 9 minutes, then prints the state; run it again while it says "running"
 
 The first two start a job in the background and print its id.
@@ -53,7 +56,7 @@ def run(jid, kind, d):
             elif not app.signed_in():
                 job.update(status="error", result="NOT SIGNED IN: the claude command is not signed in on this computer.")
             else:
-                {"generate": app.generate, "proofread": app.proofread}[kind](jid, d)
+                {"generate": app.generate, "proofread": app.proofread, "revise": app.revise}[kind](jid, d)
         except Exception as e:  # noqa: BLE001 - the caller only sees this file
             job.update(status="error", stage="Failed", result=f"{type(e).__name__}: {e}")
         if job["status"] == "running":
@@ -71,6 +74,8 @@ def run(jid, kind, d):
 
 def start(kind, d):
     os.makedirs(RUNS, exist_ok=True)
+    if kind != "revise":
+        app.learn.used("make" if kind == "generate" else "proof", d)
     app.updater.update(daily=True)  # the job below runs in a new process, so it uses the new version
     jid = uuid.uuid4().hex[:10]
     save(jid, {"status": "running", "stage": "Starting", "parts": [], "files": [], "result": "", "start": time.time(),
@@ -120,12 +125,31 @@ def main():
     r = sub.add_parser("proofread")
     r.add_argument("--file", required=True)
     r.add_argument("--notes", default="")
+    v = sub.add_parser("revise")
+    v.add_argument("--file", required=True)
+    v.add_argument("--change", required=True)
+    sub.add_parser("prefer").add_argument("text")
+    sub.add_parser("learned")
     for name in ("wait", "_run"):
         sub.add_parser(name).add_argument("job")
     a = p.parse_args()
     for folder in (app.OUT, app.MY_STYLE, app.INBOX):
         os.makedirs(folder, exist_ok=True)
 
+    if a.cmd == "prefer":
+        print("Remembered" if app.save_pref(a.text) else "Already known")
+        return
+    if a.cmd == "revise":
+        paper = app.paper_json(a.file)
+        if not paper:
+            sys.exit("That paper was not made here, so it has no saved questions to change")
+        return start("revise", {"paper": paper, "change": app.clean(a.change, 1000)})
+    if a.cmd == "learned":
+        path = app.learn.report(app.OUT, app.read_prefs())
+        print("FILE", path)
+        with open(path, encoding="utf-8") as f:
+            print(f.read())
+        return
     if a.cmd == "wait":
         return show(a.job)
     if a.cmd == "_run":
