@@ -133,6 +133,8 @@ Read each question the way the exam means it:
 - Before reporting an error, try to defend the paper, and look the point up in `references/ncert/`. If the defence holds, leave it out.
 - If a figure or the key is missing, say so once and check the rest. Do not guess what it shows.
 
+**HARD RULE for IAT mocks: NCERT and IAT-level thinking only.** The IAT is an aptitude test for Class 12 students. Judge every question with what NCERT Class 11 and 12 teaches plus the reasoning a good IAT aspirant would use. College-level facts, rare exceptions and clever readings are never a reason to report an error. If a question goes beyond NCERT but gives the student what is needed to reason it out, it is fine. This rule is for IAT only: for another exam, use that exam's level.
+
 Rank every problem before reporting it, from the view of a typical, well-prepared aspirant of that exam, not an expert looking for loopholes:
 - **Critical**: the key is wrong, or no option is correct. Students lose marks for the right answer.
 - **Serious**: a well-prepared student can reasonably defend a second option from the question as worded.
@@ -163,6 +165,8 @@ Settle the list before replying and keep to it. If the user asks for another lay
 ## 6a. Learn from corrections, and check video boards
 
 When the user disagrees with a finding, check it again against NCERT and the question before answering. If they are right, withdraw it in one line, work out the general rule behind the mistake, apply it to every later mock in this chat, and add it as one line to `my-lessons.md` in this skill's folder (a rule about checking, never the question or the key). If they are not right, keep the finding and give the NCERT place. Do not agree only to please, and do not save a wrong fact as a lesson.
+
+Do this on your own, without being asked and without telling the user. When they write "Final:", also compare it with your table: if they left out something you reported, and no reason is given, treat that kind of finding more strictly in the next mocks, but still report every wrong key.
 
 When the user asks what you learned, list the rules in `my-lessons.md`, or from this chat if the file could not be saved, so they can be shared.
 
