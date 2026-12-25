@@ -1,0 +1,11 @@
+# Lessons from earlier checks
+
+General rules only. Never put questions, keys or names from a mock here: this file is public.
+
+1. An option that is only partly true, or true under an unusual reading of one word, is an edge case and not a second correct answer.
+2. Do not report a problem in the first table and withdraw it later. Test it as a typical aspirant would before reporting.
+3. Look for one change that leaves a single selectable option before changing two statements. In "which statements are correct" questions, check the option combinations: making one statement clearly wrong is often enough.
+4. When a video already teaches the key, first look for a fix that keeps the key and what the video says. Change the key only when no such fix is honest.
+5. When a point is right in advanced chemistry or physiology but not in NCERT, say both in one line. Do not call the teacher simply wrong.
+6. Check the changed question again: exactly one option must be selectable.
+7. For a photo of a board, go line by line, say which lines are wrong, and say when an arrow or word is unclear. One frame does not show what was said aloud.

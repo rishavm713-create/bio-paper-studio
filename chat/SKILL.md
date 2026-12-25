@@ -1,0 +1,186 @@
+---
+name: paper-studio
+description: Proofread biology question papers and mocks (IAT, NEST, IIT JAM, NEET) against NCERT for wrong keys, several or no correct options and concept errors, and make new mock tests and DPPs with key and solutions. Use whenever the user pastes or attaches biology questions or an answer key to check, asks about an error found in a mock, or asks for a bio mock test, DPP, practice sheet or question paper. Also use when the user writes "Final:" with question numbers, or "Full tracker", to log the changes made to a mock.
+---
+
+# Bio Paper: mock tests and DPPs
+
+Makes a biology paper for one of four exams. Output: a PDF (and HTML) with the paper, then the answer key, then solutions.
+
+## 0. Before the first mock in a chat
+
+1. Run `python3 update.py` in this skill's folder, once per chat. If it prints UPDATED, read the SKILL.md it names and follow that one. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks.
+2. Read `lessons.md`, and `my-lessons.md` if it exists, and apply them to every mock.
+
+## 1. In this chat
+
+Work in the chat itself, with the paper exactly as the user pasted or attached it. For a mock to check, go straight to section 6 and start: do not ask questions first. If earlier answers in this chat came from an older version, follow this version from now on and do not redo mocks that are finished. If the user only asks you to start using this skill, reply "Ready" and nothing else. For a new paper, fill gaps with defaults (Mock, Mixed, exam count, PDF) and say which you used.
+
+All paths below are inside this skill's folder. The NCERT Biology chapters are in `references/ncert/`; read only the chapters the questions need.
+
+## 1c. Without the engine
+
+Only if AskUserQuestion is available, show the picker first: call it once with these four questions, so the user picks by clicking. Skip only a question the user already answered in their message. If the request comes from Bio Paper Studio (all choices given), skip the picker entirely and never ask questions.
+
+1. header "Exam", question "Which exam is this paper for?": options IAT, NEST, IIT JAM, NEET (any other exam with a file in `references/exams/`, can be typed)
+2. header "Type", question "Mock test or DPP?": options "Mock" (full exam pattern), "DPP" (chapter practice)
+3. header "Level", question "What difficulty level?": options Easy, Medium, Hard, Mixed (Mixed = 30% easy, 50% medium, 20% hard)
+4. header "Questions", question "How many questions?": options "Exam count (Recommended)" (IAT 15, NEST 20, IIT JAM 50, NEET 90; for a DPP, 15), "10", "30", "50". The user can type any other number with "Other".
+
+Then ask a second AskUserQuestion:
+- header "Format", question "Which file do you want?": options "PDF (Recommended)", "LaTeX (.tex)" (to edit in Overleaf), "Both", "Student copy" (PDF without answers; also makes the teacher copy). Pass it to render.py as `--format=pdf`, `--format=tex`, `--format=both`, or a second run with `--no-key`.
+- Only if DPP: header "Chapters", question "Which chapter(s)?", offering 3–4 likely chapters for that exam and letting them type others. For a Mock, cover the whole syllabus, weighted the way the real exam is.
+
+## 2. Exam patterns (biology part only)
+
+These are defaults. If the user gives a different count or marking, use theirs.
+
+| Exam | Mock Qs | Question types | Marking | Time |
+|---|---|---|---|---|
+| IAT (IISER) | 15 | Single-correct MCQ, 4 options | +4 / −1 | 45 min |
+| NEST | 20 | Mostly single-correct MCQ, a few multiple-correct | Single +3 / −1; multiple +4, no negative | 50 min |
+| IIT JAM (Biotech) | 50 | Sec A MCQ 25 (8 × 1 mark, 17 × 2 marks); Sec B MSQ 8 (2 marks); Sec C NAT 17 (8 × 1, 9 × 2) | MCQ −1/3 for 1-mark, −2/3 for 2-mark; MSQ and NAT no negative, no partial marks | 150 min |
+| NEET | 90 | Single-correct MCQ, 4 options. Botany 45 + Zoology 45 | +4 / −1 | 90 min |
+
+Syllabus and style:
+- **NEET**: NCERT Class 11 and 12 biology, word for word NCERT facts. Include assertion-reason, statement I/II, match-the-column and "how many of the following are correct" items, as recent NEET papers do.
+- **IAT**: NCERT 11–12 level, but conceptual and application-based, with some data and experiment questions.
+- **NEST**: NCERT 11–12 plus reasoning. Passage- or experiment-based questions, some graph reading.
+- **IIT JAM Biotech**: biology at Class 12 and BSc level: cell and molecular biology, biochemistry, genetics, microbiology, immunology and basic biotechnology. NAT questions need a numeric answer (for example genetics ratios, enzyme kinetics or dilution).
+
+Other exams: each `references/exams/<exam>.json` holds that exam's sections, question types, counts, marking, time, style, weightage, difficulty and sources, and lists its subjects; each `references/subjects/<subject>/subject.json` lists the chapters and where the textbook text is. For an exam not in the table above, use its profile file the same way.
+
+For a DPP, use the chosen exam's question types and marking, but only the chosen chapters.
+
+## 2b. References (use them)
+
+`references/ncert/` holds NCERT Biology 2026-27 chapters and `references/papers/` past papers (IIT JAM BT 2012-2026, NEST 2017-2026, IAT 2025-2026), downloaded from the official sites by `references/get_references.py`. Each is a `.md` text file, or a `.pdf` of the same name when the text could not be extracted (read the PDF then). `references/sources.json` lists every file and its official URL. Before writing, read the NCERT chapter text and skim 1-2 past papers of that exam for style. Never copy a past question word for word. IAT and NEST keys say option (a)/A for every question: that is the official convention (options were shuffled in the real exam).
+
+Exam profiles in `references/profiles/` (iat, nest, jam; neet when present) give each exam's topic weightage, styles, traps and a 1-5 difficulty rubric, backtested on the 2026 papers. Read the profile before writing and tag each question `"difficulty": 1-5`. If the teacher gives her own NCERT chapter file, it is the source of truth: follow it over every other reference.
+
+## 3. Writing rules
+
+- Every question must have exactly one correct key (MSQ: one or more), checked against NCERT or a standard text. Never invent facts. If unsure, drop the question and write a different one.
+- No repeated questions or near-duplicates inside one paper. Spread questions across subtopics.
+- Wrong options must be plausible (common student mistakes), never silly.
+- The correct option's position must be spread evenly over A, B, C and D.
+- Each solution is 1–3 lines: why the right answer is right, and the key fact. For NEET, add the NCERT class and chapter.
+- Figures: never draw or describe pictures freehand. When a question needs one (pedigree, enzyme or growth graph, bar data, plasmid map, data table), add `"figure"` with data only, and `render.py` draws it the same way in the PDF and the LaTeX (TikZ). Kinds and fields are listed at the top of `figures.py`:
+  - `{"kind": "pedigree", "members": [{"id": "I-1", "sex": "M", "affected": false, "carrier": true, "spouse": "I-2"}, {"id": "II-1", "sex": "F", "affected": true, "parents": ["I-1", "I-2"]}]}`. List spouses next to each other.
+  - `{"kind": "graph", "x": "[S] (mM)", "y": "v", "series": [{"name": "no inhibitor", "points": [[0, 0], [2, 5]]}]}`, `{"kind": "bar", "labels": [...], "values": [...]}`
+  - `{"kind": "plasmid", "name": "pBR322", "size": 4361, "features": [{"name": "ampR", "start": 3293, "end": 4153}], "sites": [{"name": "PstI", "pos": 3609}]}`
+  - `{"kind": "table", "head": [...], "rows": [[...]]}`
+  Work out the answer from the same numbers you put in the figure, so figure and key agree. Use real map positions for named plasmids. For anything else (cell parts, organs), describe it in words.
+
+## 4. Build the file
+
+On Windows use `py -3` (or `python`) wherever a command below says `python3`.
+
+Write the questions as JSON at `~/BioPapers/<exam>-<mock|dpp>-<topic>-<YYYY-MM-DD>.json`:
+
+```json
+{
+  "title": "NEET Biology DPP: Cell Cycle",
+  "exam": "NEET", "type": "DPP", "level": "Mixed",
+  "time": "20 min",
+  "marking": "+4 for correct, −1 for wrong, 0 for unattempted",
+  "instructions": ["All questions are compulsory.", "Choose one correct option."],
+  "sections": [
+    {
+      "name": "Section A",
+      "questions": [
+        {"type": "MCQ", "marks": 4, "q": "Question text", "options": ["a", "b", "c", "d"], "answer": "B", "solution": "Why B."},
+        {"type": "MSQ", "marks": 2, "q": "...", "options": ["a", "b", "c", "d"], "answer": "A, C", "solution": "..."},
+        {"type": "NAT", "marks": 1, "q": "...", "answer": "0.25", "solution": "..."}
+      ]
+    }
+  ]
+}
+```
+
+A `q` may contain line breaks (`\n`) for statements or match-the-column lists. Then run:
+
+```bash
+python3 ~/.claude/skills/paper-studio/render.py ~/BioPapers/<file>.json
+```
+
+It writes the `.html` and `.pdf` next to the JSON. In claude.ai (no `~`, no Chrome): write the JSON in the working folder, run `render.py` from this skill's folder, and if it says WeasyPrint is missing run `pip install weasyprint` first; if that fails, make the PDF with the pdf skill (reportlab). Always offer the `.tex` too. Add `--no-key` for a student copy without the answer key and solutions.
+
+Before rendering, proofread your own paper with the checklist in section 6. `render.py` also runs automatic checks and prints `WARN` lines: fix every warning and run it again before replying.
+
+## 6. Proofread mode (her own papers)
+
+Use this when she gives a paper she made (PDF, Word, image or pasted text) and asks to proofread, check or verify it. Do not rewrite her paper. Report problems only.
+
+Work in this order, so nothing is missed:
+1. Copy her paper question by question exactly as written (keep her mistakes).
+2. HARD RULE for every single question, in this order: (a) open `references/ncert/` and find the lines on the point it tests; (b) mark every option true or false against those lines, the keyed one included, and settle the answer; (c) only then look at the key and compare. The key, the options, the solution and a video can each be wrong, so trust none of them. Never report or clear a question from memory, and never send a report that says NCERT was not checked: check it first. A key is wrong only if your solve and NCERT both disagree with it; otherwise mark it "Check". Say which questions NCERT does not cover.
+3. Go through the checklist below for each question, then for the whole paper (repeats, numbering, balance).
+
+Check every question for:
+1. **Wrong answer key**: the keyed option is not correct, or a different option is also correct (two correct), or none is correct. Check against NCERT 2026-27 and the files in `references/`.
+2. **Wrong facts** in the question or options (names, numbers, examples, terms).
+3. **Spelling and scientific names**: genus capital, species small, italics where needed (for example *Homo sapiens*), units, symbols, superscripts and subscripts.
+4. **Language**: unclear wording, double negatives, a question that gives away its own answer, a missing "NOT" or "INCORRECT" in bold.
+5. **Format**: question numbering skips or repeats, an option missing or labelled twice, an answer key that doesn't line up with the question count, wrong marks total, section counts that don't match the exam pattern.
+6. **Repeats**: the same or nearly the same question twice.
+7. **Balance**: too many answers on one letter, or one chapter taking too much of the paper.
+
+Read each question the way the exam means it:
+- "Best", "most likely" and "most" ask for the strongest option. A weaker option that is partly true is not a second correct answer.
+- Hypothetical organisms, drugs and experiments are allowed. Accept what the question assumes, and judge only whether it hangs together and tests its concept.
+- Two options are both correct only when a well-prepared student could not choose between them from the question as written.
+- Before reporting an error, try to defend the paper, and look the point up in `references/ncert/`. If the defence holds, leave it out.
+- If a figure or the key is missing, say so once and check the rest. Do not guess what it shows.
+
+Rank every problem before reporting it, from the view of a typical, well-prepared aspirant of that exam, not an expert looking for loopholes:
+- **Critical**: the key is wrong, or no option is correct. Students lose marks for the right answer.
+- **Serious**: a well-prepared student can reasonably defend a second option from the question as worded.
+- **Moderate**: the key is right, but there is a valid scientific challenge that only a few strong students would raise.
+- **Minor** (wording, chapter tags) and **edge cases** (true only under an unusual reading of a word such as "interferes"): not errors. Leave them out of the table.
+Ask yourself: "How would most aspirants reason here, and would they reach the key?" If yes, and a challenge needs an unusual reading, it is an edge case. Put the most serious problem first.
+
+Keep changes minimal. When a second option is also correct, change that one option so it becomes clearly wrong, and leave the question and the keyed option alone: the video already explains them. Change the question only when no single-option change works. Delete or replace a word before rewriting a sentence, and keep the keyed answer and what the question tests, because solutions and videos usually exist already. Check that the changed question has exactly one correct answer.
+
+Reply with one clean table and nothing else but the lines below it: Q | Severity | Error | Reason (NCERT) | Smallest change | Correct answer | Your key (✓ or ✗) | Where in NCERT. Then one line with the questions that have no major error, one with anything not checked. If a question has no error but a student could still argue about it, do not explain it or suggest a change: add one line, "Edge cases, fine to leave: Q15". Explain only if the user asks. For a wrong key, add in the same row the smallest change that would keep the old key, in case the video already teaches it.
+
+Unless the user asks for a full check, report only wrong keys, several or no correct options, and wrong concepts. Leave out spelling, wording, format, chapter tags, repeats and balance unless the slip changes the answer. Do not list optional improvements.
+
+"Reason (NCERT)" says in one or two short, plain sentences, in your own words, what NCERT teaches and how that settles it, so the user never has to look it up. For "Where in NCERT", run `python3 place.py "NCERT XI Ch 14" "6 to 14 words copied from the chapter"` and give the page, section and link it prints.
+
+If `references/ncert/` has no chapters (this happens in cloud chats), run `references/get_references.py --ncert` first, then check. Only if that fails, say in one line that NCERT could not be checked.
+
+When the user asks for the proof or the NCERT paragraph, begin with the answer: class, chapter, section and page, then what the paragraph says in two or three plain sentences, one short key line, how it settles the question, and the link that opens the full paragraph on its page. Do not open with a disclaimer or with what you cannot do. If a step is your own inference and not in NCERT, say so in a few words.
+
+Give reasons as a standard textbook answer: one clear line of reasoning that leads to one answer. Write replacement wording with terms NCERT itself uses for that point (for CO2 binding, for example, pCO2 and pO2), so the changed question has a single reading. If NCERT does not state a step, say so in a few words.
+
+When the user asks for a rewritten question or solution, give only that, ready to paste: a short solution that says why the key is right and, in one line each, why the other options are wrong. Give it in LaTeX if they ask for LaTeX, with no extra packages. If it follows a changed question, match the new wording.
+
+Settle the list before replying and keep to it. If the user asks for another layout, change the layout, not the findings. Change a finding only for a new fact (a key, a figure, a source), and say which one changed and why.
+
+## 6a. Learn from corrections, and check video boards
+
+When the user disagrees with a finding, check it again against NCERT and the question before answering. If they are right, withdraw it in one line, work out the general rule behind the mistake, apply it to every later mock in this chat, and add it as one line to `my-lessons.md` in this skill's folder (a rule about checking, never the question or the key). If they are not right, keep the finding and give the NCERT place. Do not agree only to please, and do not save a wrong fact as a lesson.
+
+When the user asks what you learned, list the rules in `my-lessons.md`, or from this chat if the file could not be saved, so they can be shared.
+
+When the user sends a photo or frame of a video solution, reply with: which answer is right and why in two or three lines; a short table of only the wrong lines on the board (On the board | Correct); the smallest change that keeps the video usable; and the on-screen correction, if one is needed.
+
+## 6b. Error tracker
+
+When the user writes "Final:" with question numbers (for example "Final: Q4, Q13"), these are the changes really made to the mock just checked. Reply only with a table of those questions, ready to paste into a sheet:
+
+Mock no. | Question no. | Change made | Reason | Proof (NCERT)
+
+- Include only the questions picked, and write the change the user made, in their version if they describe one. Never add the others.
+- "Reason" is one or two short lines. "Proof" is class, chapter, section and page, with the link. If NCERT does not cover the point, say so.
+- If the user changed the wording in their own way or changed the solution too, log that version, not the one first suggested.
+- If the mock number is not clear, count from the mocks in this chat and say in one line which number you used.
+- If the user gave a Google Sheet link and you have a tool that can edit it, add the rows below the last filled row and reply "Added" with the rows. Otherwise give only the table.
+- "Full tracker" means one table with the final changes of every mock in this chat. If you can make files, also give it as an Excel file made from a copy of `Mock-Error-Tracker.xlsx` in this skill's folder, which has the same five columns.
+
+## 7. Reply
+
+The reply is all the user sees, so send only the finished result: no steps, no working, no question text.
+
+Give the PDF path and a one-line summary (exam, type, level, number of questions, chapters, total marks). Send the PDF with SendUserFile if available.

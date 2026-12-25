@@ -1,0 +1,10 @@
+{
+ "version": 2,
+ "files": {
+  "SKILL.md": "7d03c5a6eea58584f9cbc5c5cd4a631822ed6f86b8ffbbe65e8cf1e483da2535",
+  "lessons.md": "15302e342ad42ad732f771a9eb846a472c72493be865f3fdc48b0b7ecb32941f",
+  "place.py": "a5c9e614e0765df24210ae9da1be1681815bc4b2c9e52b1e0920c6bce8221615",
+  "ncert-pages.json": "3a7975d2438251ff761b9c9cc0f61bbf4d9212121692680e2c6f23602f54934f",
+  "update.py": "81006b737f1d55f6e9ab3d421021c1ca1dcae848f89020f7ca76a14f5d1c2bda"
+ }
+}

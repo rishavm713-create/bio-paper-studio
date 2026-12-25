@@ -1,0 +1,52 @@
+"""Gets the newest checking rules from GitHub, once per chat. Only the files listed in chat/latest.json change;
+the NCERT chapters and my-lessons.md are never touched. Any problem keeps the version that is here."""
+import hashlib, json, os, shutil, subprocess, sys, urllib.request
+
+BASE = "https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/main/chat/"
+ALLOWED = {"SKILL.md", "lessons.md", "place.py", "ncert-pages.json", "update.py"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def get(name):
+    try:
+        with urllib.request.urlopen(BASE + name, timeout=15) as r:
+            return r.read(2_000_000)
+    except OSError:
+        return subprocess.run(["curl", "-fsS", "--proto", "=https", "--max-time", "15", BASE + name], capture_output=True, check=True).stdout
+
+
+def version(folder):
+    try:
+        with open(os.path.join(folder, "chat-version.txt"), encoding="utf-8") as f:
+            return int(f.read())
+    except (OSError, ValueError):
+        return 0
+
+
+def update(folder=HERE):
+    have = version(folder)
+    try:
+        new = json.loads(get("latest.json"))
+        if int(new["version"]) <= have:
+            return f"LATEST version {have}"
+        files = {n: get(n) for n in new["files"] if n in ALLOWED}
+        if any(hashlib.sha256(d).hexdigest() != new["files"][n] for n, d in files.items()) or not files["SKILL.md"].startswith(b"---\nname: paper-studio"):
+            return f"KEPT version {have}: the new files did not arrive complete"
+        if not os.access(folder, os.W_OK):  # an uploaded skill can be read-only
+            copy = os.path.expanduser("~/paper-studio-latest")
+            shutil.copytree(folder, copy, dirs_exist_ok=True)
+            folder = copy
+        for n, d in files.items():
+            with open(os.path.join(folder, n + ".new"), "wb") as f:
+                f.write(d)
+        for n in files:
+            os.replace(os.path.join(folder, n + ".new"), os.path.join(folder, n))
+        with open(os.path.join(folder, "chat-version.txt"), "w", encoding="utf-8") as f:
+            f.write(str(int(new["version"])))
+        return f"UPDATED to version {new['version']}. Read {os.path.join(folder, 'SKILL.md')} again and follow it."
+    except Exception as e:  # noqa: BLE001 - offline or blocked: carry on
+        return f"KEPT version {have}: GitHub could not be reached ({type(e).__name__})"
+
+
+if __name__ == "__main__":
+    print(update())
