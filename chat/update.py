@@ -24,19 +24,31 @@ def version(folder):
         return 0
 
 
+def same(folder, new):
+    """True if every file here is the published one: a fix can arrive under the same version number."""
+    for n, sha in new["files"].items():
+        if n in ALLOWED:
+            try:
+                with open(os.path.join(folder, n), "rb") as f:
+                    if hashlib.sha256(f.read()).hexdigest() != sha:
+                        return False
+            except OSError:
+                return False
+    return True
+
+
 def update(folder=HERE):
     have = version(folder)
     try:
         new = json.loads(get("latest.json"))
-        whole = all(os.path.isfile(os.path.join(folder, n)) for n in new["files"] if n in ALLOWED)
-        if int(new["version"]) <= have and whole:
+        if int(new["version"]) < have or (int(new["version"]) == have and same(folder, new)):
             return f"LATEST version {have}"
         files = {n: get(n) for n in new["files"] if n in ALLOWED}
         if any(hashlib.sha256(d).hexdigest() != new["files"][n] for n, d in files.items()) or not files["SKILL.md"].startswith(b"---\nname: paper-studio"):
             return f"KEPT version {have}: the new files did not arrive complete"
         if not os.access(folder, os.W_OK):  # an uploaded skill can be read-only
             copy = os.path.expanduser("~/paper-studio-latest")
-            if version(copy) >= int(new["version"]) and all(os.path.isfile(os.path.join(copy, n)) for n in new["files"] if n in ALLOWED):
+            if version(copy) >= int(new["version"]) and same(copy, new):
                 return f"UPDATED to version {version(copy)}. Read {os.path.join(copy, 'SKILL.md')} again and follow it."
             shutil.copytree(folder, copy, dirs_exist_ok=True, copy_function=shutil.copyfile)
             for d, _, _ in os.walk(copy):

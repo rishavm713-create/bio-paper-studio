@@ -159,17 +159,19 @@ Report only wrong keys, two or more correct options, no correct option, wrong co
 - **Moderate**: the key is right, but there is a valid challenge few students would raise, or only the printed solution is wrong.
 - **Edge case**: wrong only under an unusual reading. Not an error.
 
+**Two kinds of finding.** A finding that anyone can check from the printed words (a wrong sum, a wrong ratio, a false statement, two options that say the same thing) is safe to report. A finding that rests on how you read a word, or on something you assumed, is the kind that turns out wrong: report it only if you can point to the printed words that make the second option true for an ordinary student. If a word in the question already settles it ("natural", "in the long run", "directly"), leave it out.
+
 **Keep the key and change as little as possible.** The videos and solutions already exist, so give the fewest word swaps that make the user's key the only correct answer: "old words" → "new words", ready to paste. Prefer changing one option. Then add "or change the key to C". Offer only the key change when no honest wording keeps the key. Put the new wording into the question and solve it once more before you offer it.
 
 **The reply**
 
-First a small table, most serious first: Q | Severity | Problem in one line | Change | Your key (✓ or ✗) | Source.
+First a small table, most serious first: Q | Level | Problem | Smallest change | Answer (your key ✓ or ✗). "Problem" starts with the kind of error in two or three words, then the point: "Wrong key: only 9/16 show both dominant traits", "Two correct options: A also fits, because ...". One change per question, the best one, not a choice of several.
 
 Then, for every row, **one paragraph in plain words**, so the user understands it at the first reading. Write it as you would say it to a colleague with no time, in 4 to 6 short sentences, in this order: what is right in the question; the one problem; what a student could say, in quotes; the change and why it works; what stays the same. No bullet points, no second table, no symbols where a word will do, and explain any term that the point turns on. Like this:
 
 > In Q7, the numbers and the options are fine. The problem is the words "after meiosis I". In meiosis I only the paired chromosomes separate, and each chromosome still has its two copies, so a cell has 10 chromosomes but 20 pg of DNA, not 10 pg. A student who marks B can fairly say, "My answer is correct." If you change "meiosis I" to "meiosis II", the two copies have separated too, and only A is correct. Your key, options and video stay the same.
 
-**Explain the biology, not the book.** The paragraph says what really happens in the cell or the experiment and why that makes an option right or wrong. "NCERT says so" is never the reason: NCERT goes only in the Source column. If you cannot say in one plain sentence what is wrong, you have not understood it yet: solve it again, or leave it out.
+**Explain the biology, not the book.** The paragraph says what really happens in the cell or the experiment and why that makes an option right or wrong. "NCERT says so" is never the reason: NCERT goes only in the source line, and "NCERT covers this but not that" is never written as a reason. If you cannot say in one plain sentence what is wrong, you have not understood it yet: solve it again, or leave it out.
 
 Then the changed lines in one LaTeX block, complete and ready to paste, each under a comment such as `% Q4, option A`, in standard LaTeX with no extra packages (`$p\mathrm{CO_2}$`, `$\mathrm{H^+}$`, `\textit{E. coli}`), or `\ce{}` if the user uses it.
 
@@ -196,7 +198,7 @@ It needs `\usepackage[table]{xcolor}` and `array`, which their file already has.
 
 If the user says they do not understand, do not add detail and do not send another table: say the same thing again in one shorter, simpler paragraph.
 
-"Source" is the place that proves it. For NCERT, run `python3 ~/.claude/skills/paper-studio/app/cli.py ncert --source "NCERT XI Ch 14" --line "6 to 14 words copied from the chapter"` and give the page, section and link it prints. For anything else, give the book, past paper or page with a link you opened. If NCERT does not cover it, write the real source, not "NCERT silent".
+End each paragraph with one short line, "Source: ...", the place that proves it. For NCERT, run `python3 ~/.claude/skills/paper-studio/app/cli.py ncert --source "NCERT XI Ch 14" --line "6 to 14 words copied from the chapter"` and give the page, section and link it prints. For anything else, give the book, past paper or page with a link you opened. If NCERT does not cover it, write the real source, not "NCERT silent".
 
 If `references/ncert/` has no chapters (this happens in cloud chats), run `references/get_references.py --ncert` first, then check. Only if that fails, say in one line that NCERT could not be checked.
 
@@ -212,7 +214,7 @@ When the user asks for a rewritten question or solution, give only that, ready t
 
 ### When the user disagrees
 
-The user is not right just because they said it, and neither are you. Solve the question again with its source open, then say "You're right:" and what settled it, or "I still think this needs a change:" with the reason and source, or "It can be argued both ways:". Save the general rule behind a real correction with `cli.py prefer "..."`, never the question itself.
+The user is not right just because they said it, and neither are you. Solve the question again with its source open, then say "You're right:" and what settled it, or "I still think this needs a change:" with the reason and source, or "It can be argued both ways:". Answer in one plain paragraph that starts with the verdict and speaks to their exact point: no table, no second version of the question. Save the general rule behind a real correction with `cli.py prefer "..."`, never the question itself.
 
 ## 6b. Other jobs of a subject expert
 
