@@ -30,6 +30,7 @@ mkdir -p "$SKILL" "$HOME/BioPapers"
 cp -R "$SRC/skill/bio-paper/." "$SKILL/"       # keeps your own extra references
 mkdir -p "$SKILL/references"
 for f in "$SRC/references/"*; do               # NCERT and past papers come from the official sites (step 4)
+  [ -f "$SRC/references/bundled.txt" ] && { cp -R "$f" "$SKILL/references/"; continue; }  # the all-in-one zip has them
   case "${f##*/}" in ncert|papers) ;; *) cp -R "$f" "$SKILL/references/" ;; esac
 done
 [ -f "$SRC/note.txt" ] && mkdir -p "$HOME/.config/bio-paper" && cp "$SRC/note.txt" "$HOME/.config/bio-paper/note.txt"

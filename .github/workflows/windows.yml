@@ -29,12 +29,18 @@ jobs:
           Get-Command py -All -ErrorAction SilentlyContinue | ForEach-Object { Rename-Item $_.Source "py-hidden.exe" }
           if (Get-Command py -ErrorAction SilentlyContinue) { throw "py is still there" }
           python --version
+      - name: Lay the folder out like the all-in-one zip
+        if: matrix.python == 'python-only'
+        run: Set-Content references\bundled.txt "All NCERT Biology chapters and past papers are in this folder."
       - name: Double-click installer
         run: |
           cmd /c "`"Install Bio Paper Studio (Windows).bat`" < nul"
           $s = "$env:USERPROFILE\.claude\skills\paper-studio"
           foreach ($f in "SKILL.md", "render.py", "app\server.py", "references\exams\iat.json") { if (-not (Test-Path "$s\$f")) { throw "missing $f" } }
           "$env:USERPROFILE\.local\bin" | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+          $n = @(Get-ChildItem "$s\references\ncert" -Filter *.md -ErrorAction SilentlyContinue).Count
+          "NCERT chapters right after installing: $n"
+          if ((Test-Path references\bundled.txt) -and $n -lt 31) { throw "bundled chapters were not copied" }
           if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath("Desktop")) "Paper Studio.bat"))) { throw "no desktop icon" }
       - name: Claude Code is installed
         run: |

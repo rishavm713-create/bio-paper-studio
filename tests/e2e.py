@@ -142,4 +142,35 @@ with open(report, encoding="utf-8") as f:
     text = f.read()
 print(text[:900])
 assert "Confirmed" in text, "the wrong key was not reported"
+
+# the background skill's command line: same engine, then a detached start and wait
+sys.modules["server"] = app
+spec = importlib.util.spec_from_file_location("cli", os.path.join(skill, "app", "cli.py"))
+cli = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cli)
+started = []
+cli.start = lambda kind, d: started.append((kind, d))
+paper = os.path.join(app.OUT, "cli paper.docx")
+with open(paper, "wb") as f:
+    f.write(b.getvalue())
+for argv in (["generate", "--exam", exam], ["proofread", "--file", paper]):
+    sys.argv = ["cli.py"] + argv
+    cli.main()
+    os.makedirs(cli.RUNS, exist_ok=True)
+    kind, d = started[-1]
+    job = cli.run("test" + kind, kind, d)
+    cli.show("test" + kind)
+    assert job["status"] == "done" and all(p["status"] == "done" for p in job["parts"]), job
+env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_")}
+env["PATH"] = ""  # no Claude to be found: the detached job must still start, fail cleanly and report
+env["USERPROFILE"] = env["HOME"] = os.path.join(app.OUT, "nohome")
+os.makedirs(env["HOME"], exist_ok=True)
+import subprocess
+c = [sys.executable, os.path.join(skill, "app", "cli.py")]
+out = subprocess.run(c + ["generate", "--exam", exam], env=env, capture_output=True, text=True, timeout=60)
+print(out.stdout, out.stderr)
+t0 = time.time()
+out = subprocess.run(c + ["wait", out.stdout.split()[1]], env=env, capture_output=True, text=True, timeout=200)
+print(out.stdout, out.stderr)
+assert out.stdout.startswith("STATUS error") and time.time() - t0 < 110, "detached job did not report"
 print("ALL PASSED")

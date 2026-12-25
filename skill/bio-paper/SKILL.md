@@ -13,6 +13,23 @@ Makes a biology paper for one of four exams. Output: a PDF (and HTML) with the p
 
 This skill runs in the background, where AskUserQuestion is not available. Never wait for an answer: use the choices in the request below and fill gaps with defaults (Mock, Mixed, exam count, PDF; for a DPP without chapters, the exam's highest-weightage chapters). Say in the reply which defaults you used. If the exam is missing for a new paper, or the file for a proofread, stop and reply with the one thing that is missing.
 
+## 1b. Use the engine first (Claude Code only)
+
+If `app/cli.py` exists in this skill's folder and you can run commands, do not write or solve the paper yourself. The engine uses parallel writers or proofreaders, a separate blind solver that never sees the key, and a reviewer. (If your prompt came from Bio Paper Studio itself, you are already inside the engine: skip this section.)
+
+```bash
+python3 ~/.claude/skills/paper-studio/app/cli.py generate --exam "IAT" --type Mock --level Mixed --count 15 --format pdf
+python3 ~/.claude/skills/paper-studio/app/cli.py generate --exam "NEET" --type DPP --level Hard --count 20 --chapters "Chapter one; Chapter two" --format both --student
+python3 ~/.claude/skills/paper-studio/app/cli.py proofread --file "/full/path/paper.pdf"
+python3 ~/.claude/skills/paper-studio/app/cli.py wait JOB
+```
+
+`generate` and `proofread` print `JOB <id>` and return at once. Then run `wait <id>` with a 600000 ms timeout, and again for as long as it prints `STATUS running`. `--student` also makes the copy without answers. `--source` takes the teacher's own chapter file, `--notes` any extra request. If the answer key is a separate file, first put the paper and key together in one text file and proofread that.
+
+When it prints `STATUS done`: for a paper, reply as in section 7 with the FILE paths. For a proofread, read the report file and reply with its table (for major errors only, keep just wrong keys, several or no correct options, and fact or concept errors). If it prints `NOT SIGNED IN` or cannot start, do the work yourself with the sections below and say in the reply that the separate second solver was not used.
+
+## 1c. Without the engine
+
 Only if AskUserQuestion is available, show the picker first: call it once with these four questions, so the user picks by clicking. Skip only a question the user already answered in their message. If the request comes from Bio Paper Studio (all choices given), skip the picker entirely and never ask questions.
 
 1. header "Exam", question "Which exam is this paper for?": options IAT, NEST, IIT JAM, NEET (any other exam with a file in `references/exams/`, such as NEET Chemistry, can be typed)

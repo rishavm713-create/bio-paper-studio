@@ -45,7 +45,7 @@ New-Item -ItemType Directory -Force $Skill, (Join-Path $env:USERPROFILE "BioPape
 Copy-Item (Join-Path $Src "skill\bio-paper\*") $Skill -Recurse -Force          # keeps your own extra references
 $Refs = Join-Path $Skill "references"
 New-Item -ItemType Directory -Force $Refs | Out-Null
-Get-ChildItem (Join-Path $Src "references") | Where-Object { $_.Name -notin "ncert", "papers" } |   # these come from the official sites (step 4)
+Get-ChildItem (Join-Path $Src "references") | Where-Object { (Test-Path (Join-Path $Src "references\bundled.txt")) -or $_.Name -notin "ncert", "papers" } |   # these come from the official sites (step 4)
     Copy-Item -Destination $Refs -Recurse -Force
 $Note = Join-Path $Src "note.txt"
 if (Test-Path $Note) { $Cfg = Join-Path $env:USERPROFILE ".config\bio-paper"; New-Item -ItemType Directory -Force $Cfg | Out-Null; Copy-Item $Note $Cfg -Force }
