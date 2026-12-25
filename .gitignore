@@ -6,3 +6,7 @@ note.txt
 download-log.txt
 handoffs/
 .claude/
+references/ncert/
+references/papers/
+references/subjects/*/ncert/
+references/bundled.txt
