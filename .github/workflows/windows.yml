@@ -1,0 +1,66 @@
+name: Windows install test
+on:
+  push:
+    branches: [windows-fix]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [py-launcher, python-only]
+    defaults:
+      run:
+        shell: powershell   # Windows PowerShell 5.1, what teachers have
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use a user folder with a space in its name, like many real PCs
+        run: |
+          $h = "C:\Users\Test Teacher"
+          New-Item -ItemType Directory -Force $h, "$h\Desktop", "$h\AppData\Local", "$h\AppData\Roaming" | Out-Null
+          "USERPROFILE=$h" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Hide the py launcher
+        if: matrix.python == 'python-only'
+        run: |
+          Get-Command py -All -ErrorAction SilentlyContinue | ForEach-Object { Rename-Item $_.Source "py-hidden.exe" }
+          if (Get-Command py -ErrorAction SilentlyContinue) { throw "py is still there" }
+          python --version
+      - name: Double-click installer
+        run: |
+          cmd /c "`"Install Bio Paper Studio (Windows).bat`" < nul"
+          $s = "$env:USERPROFILE\.claude\skills\paper-studio"
+          foreach ($f in "SKILL.md", "render.py", "app\server.py", "references\exams\iat.json") { if (-not (Test-Path "$s\$f")) { throw "missing $f" } }
+          "$env:USERPROFILE\.local\bin" | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+          Get-ChildItem ([Environment]::GetFolderPath("Desktop")) | Select-Object Name
+      - name: Claude Code is installed
+        run: |
+          claude --version
+          if (-not ((claude --help | Out-String) -match "--restricted")) { throw "no --restricted" }
+      - name: Desktop icon starts the app, second click does not start a second copy
+        run: |
+          $env:NO_BROWSER = "1"
+          $bat = Join-Path ([Environment]::GetFolderPath("Desktop")) "Paper Studio.bat"
+          Start-Process cmd -ArgumentList "/c", "`"`"$bat`"`"" -WindowStyle Hidden
+          $ok = $false
+          foreach ($i in 1..30) { try { $r = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing; $ok = $true; break } catch { Start-Sleep 1 } }
+          if (-not $ok) { throw "app did not start" }
+          "home page: $($r.StatusCode), $($r.Content.Length) characters"
+          (Invoke-RestMethod http://127.0.0.1:8765/api/exams | ConvertTo-Json -Depth 2).Substring(0, 200)
+          Start-Process cmd -ArgumentList "/c", "`"`"$bat`"`"" -WindowStyle Hidden
+          Start-Sleep 8
+          $n = @(Get-NetTCPConnection -LocalPort 8765 -State Listen).Count
+          "copies listening: $n"
+          if ($n -ne 1) { throw "second copy started" }
+      - name: Make a mock (PDF, LaTeX, student copy) and proofread a Word file
+        run: python tests\e2e.py "$env:USERPROFILE\.claude\skills\paper-studio"
+      - name: NCERT and past-paper downloads
+        run: |
+          $s = "$env:USERPROFILE\.claude\skills\paper-studio\references"
+          Start-Sleep 120
+          Get-Content "$s\download-log.txt" -Tail 15
+          "NCERT files: " + @(Get-ChildItem "$s\ncert" -ErrorAction SilentlyContinue).Count
+          if (-not (Test-Path "$s\ncert")) { throw "the download never started" }

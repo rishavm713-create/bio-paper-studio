@@ -1,15 +1,19 @@
 ---
 name: paper-studio
-description: Make mock test papers and DPPs (daily practice problems) for any exam with a profile in references/exams/ (today IAT, NEST, IIT JAM, NEET biology and NEET chemistry), with answer key and solutions, as a print-ready PDF. Use when asked for a bio mock test, test paper, DPP, practice sheet or question paper for these exams.
+description: Make mock test papers and DPPs (daily practice problems) for any exam with a profile in references/exams/ (today IAT, NEST, IIT JAM, NEET biology and NEET chemistry), with answer key and solutions, as a print-ready PDF. Use when asked for a bio mock test, test paper, DPP, practice sheet or question paper for these exams, or to proofread or check a question paper for wrong keys, several correct answers or concept errors. Runs in the background and cannot ask questions or see the chat, so pass everything as arguments: for a new paper the exam, Mock or DPP, level, number of questions, chapters and file format (ask the user first for exam, type or chapters if missing); for proofreading the full path of the paper and its key, and whether to report major errors only.
+context: fork
+agent: general-purpose
 ---
 
 # Bio Paper: mock tests and DPPs
 
 Makes a biology paper for one of four exams. Output: a PDF (and HTML) with the paper, then the answer key, then solutions.
 
-## 1. Show the picker first (always, before writing anything)
+## 1. Choices
 
-Call AskUserQuestion once with these four questions, so the user picks by clicking. Skip only a question the user already answered in their message. If the request comes from Bio Paper Studio (all choices given), skip the picker entirely and never ask questions.
+This skill runs in the background, where AskUserQuestion is not available. Never wait for an answer: use the choices in the request below and fill gaps with defaults (Mock, Mixed, exam count, PDF; for a DPP without chapters, the exam's highest-weightage chapters). Say in the reply which defaults you used. If the exam is missing for a new paper, or the file for a proofread, stop and reply with the one thing that is missing.
+
+Only if AskUserQuestion is available, show the picker first: call it once with these four questions, so the user picks by clicking. Skip only a question the user already answered in their message. If the request comes from Bio Paper Studio (all choices given), skip the picker entirely and never ask questions.
 
 1. header "Exam", question "Which exam is this paper for?": options IAT, NEST, IIT JAM, NEET (any other exam with a file in `references/exams/`, such as NEET Chemistry, can be typed)
 2. header "Type", question "Mock test or DPP?": options "Mock" (full exam pattern), "DPP" (chapter practice)
@@ -62,6 +66,8 @@ Exam profiles in `references/profiles/` (iat, nest, jam; neet when present) give
   Work out the answer from the same numbers you put in the figure, so figure and key agree. Use real map positions for named plasmids. For anything else (cell parts, organs), describe it in words.
 
 ## 4. Build the file
+
+On Windows use `py -3` (or `python`) wherever a command below says `python3`.
 
 Write the questions as JSON at `~/BioPapers/<exam>-<mock|dpp>-<topic>-<YYYY-MM-DD>.json`:
 
@@ -116,7 +122,11 @@ Check every question for:
 
 Reply with a table: Q no. | Problem | Type (key / fact / spelling / format / repeat) | Suggested fix | Source (NCERT class and chapter). Put key and fact errors first, because those are the costly ones. End with a count, for example "3 key errors, 2 fact errors, 5 spelling". If nothing is wrong in a question, don't list it. If you are not sure something is an error, mark it "Check" instead of calling it wrong.
 
+If the request says major errors only, report just wrong keys, several or no correct options, and fact or concept errors. Leave out spelling, language, format, repeats and balance unless the slip changes the answer.
+
 ## 7. Reply
+
+The reply is all the user sees, so send only the finished result: no steps, no working, no question text.
 
 Give the PDF path and a one-line summary (exam, type, level, number of questions, chapters, total marks). Send the PDF with SendUserFile if available.
 

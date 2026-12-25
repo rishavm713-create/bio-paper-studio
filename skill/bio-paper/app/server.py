@@ -928,6 +928,8 @@ if __name__ == "__main__":
     os.makedirs(MY_STYLE, exist_ok=True)
     os.chmod(OUT, 0o700)
     url = f"http://127.0.0.1:{PORT}"
+    if os.name == "nt":  # on Windows, address reuse would let a second copy start on the same port
+        ThreadingHTTPServer.allow_reuse_address = False
     try:
         srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
     except OSError:  # already running: just open it

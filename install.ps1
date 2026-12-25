@@ -8,7 +8,7 @@ function Say($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 function Refresh-Path { $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User") + ";" + (Join-Path $env:USERPROFILE ".local\bin") }
 function Find-Python {
     foreach ($c in @(@("py", "-3"), @("python"))) {
-        try { & $c[0] $c[1..9] -c "import sys; assert sys.version_info >= (3, 8)" 2>$null; if ($LASTEXITCODE -eq 0) { return $c } } catch {}
+        try { & $c[0] $c[1..9] -c "import sys; assert sys.version_info >= (3, 8)" 2>$null; if ($LASTEXITCODE -eq 0) { return ,$c } } catch {}   # the comma keeps @("python") a list
     }
     return $null
 }
