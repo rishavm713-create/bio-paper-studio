@@ -414,7 +414,7 @@ def latex(path):
     os.makedirs(work, exist_ok=True)
     start = 0
     if "\\documentclass" not in text:
-        head = "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\usepackage{amsmath,enumitem,tabularx,array,tikz}\n\\begin{document}\n"
+        head = "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\usepackage[table]{xcolor}\n\\usepackage{amsmath,enumitem,tabularx,array,tikz}\n\\begin{document}\n"
         start, text = head.count("\n"), head + text + "\n\\end{document}\n"
     src = os.path.join(work, "check.tex")
     with open(src, "w", encoding="utf-8") as f:

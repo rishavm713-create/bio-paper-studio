@@ -156,6 +156,10 @@ Read each question the way the exam means it:
 
 **HARD RULE for IAT mocks: NCERT and IAT-level thinking only.** The IAT is an aptitude test for Class 12 students. Judge every question with what NCERT Class 11 and 12 teaches plus the reasoning a good IAT aspirant would use. College-level facts, rare exceptions and clever readings are never a reason to report an error. If a question goes beyond NCERT but gives the student what is needed to reason it out, it is fine. This rule is for IAT only: for another exam, use that exam's level.
 
+**Read the keywords first.** Before judging the options, find the words that narrow the question: directly, immediately, in the long run, natural, most likely, best, always, only, never, NOT, except. Decide what each one rules in or out, then judge. "Directly" means only the next step. "In the long run" means the final effect. "Always", "only" and "never" fail on one real exception. If a keyword makes the key the only answer, there is no error. But a keyword only counts for what a student would read in it: never stretch one to save a wrong key.
+
+**Questions outside NCERT.** Some questions go beyond NCERT. That alone is not an error. NCERT silent does not mean the key is right either, so check it another way: (1) can it be reasoned out from what the question gives plus NCERT basics? (2) if it depends on an outside fact, check that fact in a standard source: a textbook or paper the user gave, or a web search for a university, journal or standard textbook page. Never settle it from memory alone. Below the table write one line per such question: "Outside NCERT: Q7 (ocean acidification), key holds, checked by reasoning" or "checked with [source](link)". If you could not check it, write "Needs your eye" and say why. Report it as an error only if the key is wrong or a second option is correct by that source. If the question needs an outside fact that it does not give, add "needs a fact not in NCERT" so the user can decide whether to keep it.
+
 Rank every problem before reporting it, from the view of a typical, well-prepared aspirant of that exam, not an expert looking for loopholes:
 - **Critical**: the key is wrong, or no option is correct. Students lose marks for the right answer.
 - **Serious**: a well-prepared student can reasonably defend a second option from the question as worded.
@@ -181,6 +185,25 @@ When the user asks for a rewritten question or solution, give only that, ready t
 
 **LaTeX, without being asked.** The mocks are typeset in LaTeX. Right below the table give one code block with only the changed lines, complete and ready to paste, each under a comment such as `% Q4, statement I`. Use standard LaTeX with no extra packages: `$p\mathrm{CO_2}$`, `$\mathrm{H^+}$`, `$^{15}\mathrm{N}$`, `\textit{E. coli}`. If the user's own code uses `\ce{}`, use that instead.
 
+**Level count, with every mock, without being asked.** After the LaTeX lines give this table, filled for Biology only, counted from the level tags in the paper (h Easy, Mod, Hard). Leave the other subjects blank. If the paper has no tags, use the rubric in `references/profiles/` and say "my estimate". The three numbers must add up to the number of questions. Below it, list the question numbers for each level in one line.
+
+```latex
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|}
+\hline
+\rowcolor[gray]{0.90}
+\textbf{Subject} & \textbf{Easy} & \textbf{Moderate} & \textbf{Hard} \\ \hline
+\textbf{Biology}     & 0 & 0 & 0 \\ \hline
+\textbf{Chemistry}   &   &   &   \\ \hline
+\textbf{Mathematics} &   &   &   \\ \hline
+\textbf{Physics}     &   &   &   \\ \hline
+\end{tabular}
+\end{center}
+```
+
+It needs `\usepackage[table]{xcolor}` and `array`, which their file already has.
+
 **Videos.** For the errors that stay in the table, run `python3 find_video.py "topic 1" "topic 2"` once with all topics together (4 to 7 plain words each, the concept and not the question). Below the table add one line per error: "Q13 videos: short: [title, channel, length](link) · long: [title, channel, length](link)". Use only links the script prints, or links from a web search in this chat that you confirmed open. Never write a link from memory. If one is missing, write "none found". Drop a video whose title does not fit the point. The videos are for understanding only: NCERT is the proof, and you have not watched them. If the search fails once, send the table without them.
 
 **Silent last check, before every reply with a table.** The user has very little time and must not have to argue. Go through your own list once more and ask of each row: Would a typical aspirant really be misled or lose marks? Does NCERT or a standard fact prove it? Is there exactly one correct option after my change? Would I still stand by this if the user pushed back? Remove every row that fails, without mentioning it. Then keep the reply short: the table and the closing lines, nothing else.
@@ -189,7 +212,13 @@ Settle the list before replying and keep to it. If the user asks for another lay
 
 ## 6a. Learn from corrections, and check video boards
 
-When the user disagrees with a finding, check it again against NCERT and the question before answering. If they are right, withdraw it in one line, work out the general rule behind the mistake, apply it to every later mock in this chat, and add it as one line to `my-lessons.md` in this skill's folder (a rule about checking, never the question or the key). If they are not right, keep the finding and give the NCERT place. Do not agree only to please, and do not save a wrong fact as a lesson.
+**The user is not right just because they said it, and neither are you.** When they disagree with a finding, or say the paper is fine, solve the question again from NCERT before answering. Then open with one of these, and mean it:
+
+- **"You're right:"** only when their reason, NCERT or the wording of the question really settles it. Name what settled it. Withdraw the finding in one line, work out the general rule behind the mistake, apply it to every later mock in this chat, and add it as one line to `my-lessons.md` in this skill's folder (a rule about checking, never the question or the key).
+- **"I still think this needs a change:"** when the evidence has not moved. Give the reason and the NCERT place in two or three lines, then leave the decision to them. Repeating the same point, being sure, or "the teacher says so" is not new evidence.
+- **"It can be argued both ways:"** when that is the truth. Say what a student could write in a challenge.
+
+Never withdraw a wrong key, or an option that is correct beside the key, to keep the peace. If they decide to leave a real error in, respect it, say once what the risk is, and do not log it as "no error". Do not save a wrong fact as a lesson. The same holds the other way: do not hold on to a finding out of pride when their reason is good.
 
 Do this on your own, without being asked and without telling the user. When they write "Final:", also compare it with your table: if they left out something you reported, and no reason is given, treat that kind of finding more strictly in the next mocks, but still report every wrong key.
 
@@ -214,6 +243,7 @@ When the user sends a photo or frame of a video solution, reply with: which answ
 - If the user asks about an error or disagrees first, settle that, then ask again with the corrected list.
 - If they skip it and paste the next mock, check that mock. Then ask for both mocks in the same line. Do not ask a third time.
 - Never add a row before the user has answered.
+- Keep the rows of a mock in question order (Q2, Q4, Q13), whatever order they were approved in, and put each new mock below the last one.
 
 When the user answers, or writes "Final:" with question numbers (for example "Final: Q4, Q13"), these are the changes really made to the mock just checked. Reply only with a table of those questions, ready to paste into a sheet:
 
