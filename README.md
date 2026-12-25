@@ -19,7 +19,7 @@ NEET, IAT, NEST and IIT JAM. Free and open source, for Claude.</p>
 | | Make papers and solutions | Proofread |
 |---|---|---|
 | **You say** | "Make an IAT mock, 15 questions, mixed" | Paste the paper with its key, or attach the PDF, the Word solutions and the Excel key |
-| **It does** | Plans the chapters, writes from NCERT, solves every question again without the key, rewrites the weak ones, writes the solutions | Matches the files by question number, checks NCERT, every option and the key, defends your question first, ranks what is left |
+| **It does** | Plans the chapters, writes from NCERT, solves every question again without the key, rewrites the weak ones, writes the solutions | Matches the files by question number, solves every question, proves it from NCERT or the source it comes from, compares the key, defends your question first, ranks what is left |
 | **You get** | PDF, LaTeX and a student copy without answers | One table with proof and the smallest fix, and the changed lines in LaTeX |
 | **You do** | Read it once and approve | Accept or reject each change |
 
@@ -85,14 +85,16 @@ A checker that lists every possible quibble wastes an expert's evening: you end 
 
 **NCERT is the first source, not the only one.** When a question comes from somewhere else, it works out the method, looks for the past paper, textbook or study behind it, solves it that way and names the source. If it can't settle one, it writes "Needs your eye".
 
+**It works on the whole paper at once.** All questions are solved in one pass and the sources are opened side by side, so one hard question does not hold up the rest.
+
 **It respects work already done.** Solutions are typeset and videos are recorded, so it looks for the smallest word swap that keeps your key, and gives the changed lines in LaTeX.
 
-**It shows its source.** Class, chapter, section and page, with a link that opens that page. A small program looks up the quoted line in the NCERT text, which helps catch invented references. When NCERT is silent, it says so.
+**It shows its source.** Class, chapter, section and page, with a link that opens that page. A small program looks up the quoted line in the NCERT text, which helps catch invented references. For a question from elsewhere it gives the book, past paper or page instead.
 
 ```mermaid
 flowchart LR
-    A[Your question] --> B[Find it in NCERT]
-    B --> C[Test every option]
+    A[Your question] --> B[Work out the method<br>and the answer]
+    B --> C[Prove it: NCERT, or the<br>source it comes from]
     C --> D[Compare with your key]
     D --> E{Can the question<br>be defended?}
     E -- yes --> F[Left alone]
