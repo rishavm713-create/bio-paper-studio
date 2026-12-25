@@ -33,7 +33,7 @@ def reply_for(prompt):
         with open(m.group(1), encoding="utf-8") as f:
             c = json.load(f)
         return m.group(2), json.dumps([{"id": x["id"], "verdict": "false" if "false alarm" in x["claim"]["problem"] else "real",
-                                        "right": "B", "why": "Judged", "fix": "Change the key to B", "severity": "critical", "topic": "aerobic respiration",
+                                        "right": "B", "why": "Judged", "fix": "Change the key to B", "severity": "critical", "plain": "The options are fine. A student can say B is right.", "topic": "aerobic respiration",
                                         "latex": "(B) Mitochondria", "source": "not in NCERT: Campbell, ch 10", "url": "https://example.org/cell"} for x in c])
     m = re.search(r"Save only a JSON object to (.+?\.json), question number", prompt)
     if m:
@@ -183,6 +183,7 @@ with open(report, encoding="utf-8") as f:
 print(text[:900])
 assert "| 1 | Critical |" in text and "1 Critical, 0 Serious, 0 Moderate" in text, "the wrong key was not reported"
 assert "Not in NCERT. Campbell, ch 10 [Open page](https://example.org/cell)" in text, "the outside source is missing"
+assert "**Q1.** The options are fine. A student can say B is right." in text, "no plain explanation"
 assert "```latex\n% Q1\n(B) Mitochondria\n```" in text, "no LaTeX lines"
 assert "example.org/x" not in text, "a broken web address got through"
 assert MARK in text, "the instructions are not in the report"

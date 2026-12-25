@@ -51,7 +51,7 @@ This is the report for the question in the picture:
 "Make an IAT mock, 15 questions, mixed." You get a PDF, LaTeX, and a student copy without answers.
 
 **Proofread one**<br>
-Paste the paper with its key, or attach the PDF, the Word solutions and the Excel key together. You get one table: the real errors, the proof and the smallest fix.
+Paste the paper with its key, or attach the PDF, the Word solutions and the Excel key together. You get a short table of the real errors with the smallest fix, and one plain paragraph on each: what is wrong and what a student could argue.
 
 **Make a question trickier**<br>
 Two versions, one with new options and one with a new situation, and the trap in each.

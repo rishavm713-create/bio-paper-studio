@@ -771,9 +771,11 @@ FAIR = ("Read each question the way the exam means it:\n"
         "together and tests its concept.\n"
         "- Two options are both correct only when a well-prepared student could not choose between them from the question as written.\n"
         "- Do not add what the question does not say. If your answer differs from the key, list each assumption you made that is not printed (order or "
-        "direction of sites on a map, strand, parent, units, time point), try every other natural reading, and read the author's solution to see which one "
-        "was meant. If a natural reading fits every word and gives only the keyed option, there is no error.\n"
-        "- A slip that is only in the solution or video is not an error in the question: say where it is and leave the question alone.\n"
+        "direction of sites on a map, strand, parent, units, time point) and try every other natural reading. If one fits every word and gives only the "
+        "keyed option, the question is fine.\n"
+        "- Judge the question, the key and the printed solution apart. A solution is a claim, not proof: work through it line by line, with one map and one "
+        "set of numbers from start to end. If a step is wrong or contradicts another, report it as type \"fact\" with a problem that starts \"Printed "
+        "solution:\", severity moderate, a fix for the solution only, and leave the question alone.\n"
         "- If a figure, graph or table is missing, do not guess: say the question could not be checked without it.\n")
 SMALLEST = ("Keep the key by default: solutions and videos already exist for it. The suggested fix is the fewest word swaps that make the keyed answer the "
             "only correct one, written as \"old words\" -> \"new words\" ready to paste, then in a few words \"or change the key to C\". Prefer changing "
@@ -842,10 +844,11 @@ def judge(job, rows, qs):
                       '"false": the paper is right, or the point does not change the answer or mislead a student. '
                       '"arguable": good sources differ, or you could not settle it.\n'
                       + FAIR + SMALLEST + PROOF + SEVERITY +
-                      '"topic" is the concept in 4 to 7 plain words, for finding a video. "latex" is each changed line of the paper, complete and ready to '
+                      '"plain" is one paragraph of 4 to 6 short, simple sentences for a colleague with no time, in this order: what is right in the question, '
+                      'the one problem, what a student could say in quotes, the change and why it works, what stays the same. Explain the biology itself, never "NCERT says so". "topic" is the concept in 4 to 7 plain words, for finding a video. "latex" is each changed line of the paper, complete and ready to '
                       'paste, in standard LaTeX with no extra packages.\n'
                       f'Save only a JSON list to {out}, one entry for every id: [{{"id": 0, "verdict": "real|false|arguable", "right": "B", '
-                      '"why": "one short sentence", "fix": "the smallest change, with the exact words", "source": "NCERT XI Ch 8", "line": "...", "url": "", "ncert": "...", "severity": "critical|serious|moderate", "topic": "...", "latex": "..."}]. Reply with one line.')
+                      '"why": "one short sentence", "fix": "the smallest change, with the exact words", "source": "NCERT XI Ch 8", "line": "...", "url": "", "ncert": "...", "severity": "critical|serious|moderate", "plain": "...", "topic": "...", "latex": "..."}]. Reply with one line.')
             run_claude(job, prompt, s, "judge", model)
             try:
                 said = {int(v["id"]): v for v in read_json(out) if v.get("verdict") in ("real", "false", "arguable")}
@@ -870,6 +873,7 @@ def judge(job, rows, qs):
             if v.get("source"):
                 r["source"], r["line"], r["url"] = v["source"], v.get("line") or "", v.get("url") or ""
             r["severity"] = str(v.get("severity") or "").lower()
+            r["plain"] = str(v.get("plain") or "").strip()
             r["topic"], r["latex"] = str(v.get("topic") or ""), str(v.get("latex") or "").strip()
             r["ncert"] = v.get("ncert") or r.get("ncert")
             if r.get("type") == "key" and v.get("right"):
@@ -1137,6 +1141,9 @@ def proofread(jid, d):
     md += [f"| {cell(r['q'])} | {level(r)} | "
            f"{'Video: ' if r.get('type') == 'video' else ''}{cell(r.get('problem'))} | {cell(r.get('ncert') or r.get('why'))} | {cell(r.get('fix'))} | "
            f"{cell(said(r)) or 'Your call'} | {cell(keys.get(r['q'], 'none given'))}{mark(r)} | {where(r)} |" for r in rows]
+    plain = [r for r in rows if r.get("plain")]
+    if plain:
+        md += ["", "**In plain words:**"] + [x for r in plain for x in ("", f"**Q{cell(r['q'])}.** {cell(r['plain'])}")]
     bad = {r["q"] for r in rows}
     fine = [n for n in nos if n not in bad]
     if fine and not missing:
