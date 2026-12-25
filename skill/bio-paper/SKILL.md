@@ -1,6 +1,6 @@
 ---
 name: paper-studio
-description: Make mock test papers and DPPs (daily practice problems) for any exam with a profile in references/exams/ (today IAT, NEST, IIT JAM, NEET), with answer key and solutions, as a print-ready PDF. Use when asked for a bio mock test, test paper, DPP, practice sheet or question paper for these exams, to change a paper it made (pass its path and the change in the user's words, so the preference is learned), or to proofread or check a question paper for wrong keys, several correct answers or concept errors. Runs in the background and cannot ask questions or see the chat, so pass everything as arguments: for a new paper the exam, Mock or DPP, level, number of questions, chapters and file format (ask the user first for exam, type or chapters if missing); for proofreading the full path of the paper and its key, and whether to report major errors only.
+description: Make mock test papers and DPPs (daily practice problems) for any exam with a profile in references/exams/ (today IAT, NEST, IIT JAM, NEET), with answer key and solutions, as a print-ready PDF. Use when asked for a bio mock test, test paper, DPP, practice sheet or question paper for these exams, to change a paper it made (pass its path and the change in the user's words, so the preference is learned), or to proofread or check a question paper for wrong keys, several correct answers or concept errors. Runs in the background and cannot ask questions or see the chat, so pass everything as arguments: for a new paper the exam, Mock or DPP, level, number of questions, chapters and file format (ask the user first for exam, type or chapters if missing); for proofreading the full path of the paper, its key and any figures. If the user pasted the paper or key into the chat, first save the WHOLE paste, word for word, to a file and pass that path; never pass a shortened copy, and whether to report major errors only.
 context: fork
 agent: general-purpose
 ---
@@ -144,9 +144,20 @@ Check every question for:
 6. **Repeats**: the same or nearly the same question twice.
 7. **Balance**: too many answers on one letter, or one chapter taking too much of the paper.
 
-Reply with a table: Q no. | Problem | Type (key / fact / spelling / format / repeat) | Suggested fix | Source (NCERT class and chapter). Put key and fact errors first, because those are the costly ones. End with a count, for example "3 key errors, 2 fact errors, 5 spelling". If nothing is wrong in a question, don't list it. If you are not sure something is an error, mark it "Check" instead of calling it wrong.
+Read each question the way the exam means it:
+- "Best", "most likely" and "most" ask for the strongest option. A weaker option that is partly true is not a second correct answer.
+- Hypothetical organisms, drugs and experiments are allowed. Accept what the question assumes, and judge only whether it hangs together and tests its concept.
+- Two options are both correct only when a well-prepared student could not choose between them from the question as written.
+- Before reporting an error, try to defend the paper, and look the point up in `references/ncert/`. If the defence holds, leave it out.
+- If a figure or the key is missing, say so once and check the rest. Do not guess what it shows.
 
-Unless the user asks for a full check, report just wrong keys, several or no correct options, and fact or concept errors. Leave out spelling, language, format, repeats and balance unless the slip changes the answer.
+Keep changes minimal. Delete or replace a word before rewriting a sentence, and keep the keyed answer and what the question tests, because solutions and videos usually exist already. Check that the changed question has exactly one correct answer.
+
+Reply with one clean table and nothing else but the lines below it: Q | Error | Why | Smallest change | Correct answer | Your key (✓ or ✗) | Source. Then one line with the questions that have no major error, one with anything not checked, and at most two "your decision" points if something is truly arguable.
+
+Unless the user asks for a full check, report only wrong keys, several or no correct options, and wrong concepts. Leave out spelling, wording, format, chapter tags, repeats and balance unless the slip changes the answer. Do not list optional improvements.
+
+Settle the list before replying and keep to it. If the user asks for another layout, change the layout, not the findings. Change a finding only for a new fact (a key, a figure, a source), and say which one changed and why.
 
 ## 7. Reply
 

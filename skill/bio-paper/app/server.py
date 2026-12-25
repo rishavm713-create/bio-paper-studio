@@ -725,10 +725,19 @@ def her_instructions(notes):
             "format below.\n\n")
 
 
+FAIR = ("Read each question the way the exam means it:\n"
+        "- 'best', 'most likely' and 'most' ask for the strongest option. A weaker option that is partly true is not a second correct answer.\n"
+        "- A hypothetical organism, drug or experiment is allowed. Accept what the question assumes, and judge only whether it hangs "
+        "together and tests its concept.\n"
+        "- Two options are both correct only when a well-prepared student could not choose between them from the question as written.\n"
+        "- If a figure, graph or table is missing, do not guess: say the question could not be checked without it.\n")
+SMALLEST = ("The suggested fix must be the smallest that works: delete or replace a word before rewriting a sentence, one sentence before a "
+            "question. Keep the keyed answer, the option order and what the question tests, because solutions and videos already exist for it. "
+            "Check that the changed question has exactly one correct answer. If the key itself is wrong, the fix is the right key.\n")
 MAJOR = ("Report ONLY major errors: a wrong key, two or more correct options, no correct option, or a concept or fact that is wrong. "
-         "Do not report spelling, italics, wording, style, format, repeats, or points that are only debatable or could be 'more precise'. "
-         "Before reporting, try to defend the paper as written: if NCERT supports it, or a Class 12 student would reach the keyed "
-         "answer without being misled, leave it out. An empty list is a good result.\n")
+         "Do not report spelling, italics, wording, style, format, chapter tags, repeats, a dull option, or points that are only debatable or "
+         "could be 'more precise'. " + FAIR + "Before reporting, try to defend the paper as written: if NCERT supports it, or a Class 12 "
+         "student would reach the keyed answer without being misled, leave it out. An empty list is a good result.\n" + SMALLEST)
 
 
 def judge(job, rows, qs):
@@ -752,8 +761,9 @@ def judge(job, rows, qs):
                       '"real": the claim holds, and you can point to the NCERT line or a standard fact that proves it. '
                       '"false": the paper is right, or the point does not change the answer or mislead a student. '
                       '"arguable": good sources differ, or it depends on how the question is read.\n'
+                      + FAIR + SMALLEST +
                       f'Save only a JSON list to {out}, one entry for every id: [{{"id": 0, "verdict": "real|false|arguable", "right": "B", '
-                      '"why": "one short sentence", "source": "NCERT XI Ch 8, Mitochondria"}]. Reply with one line.')
+                      '"why": "one short sentence", "fix": "the smallest change, with the exact words", "source": "NCERT XI Ch 8, Mitochondria"}]. Reply with one line.')
             run_claude(job, prompt, s, "judge", model)
             try:
                 said = {int(v["id"]): v for v in read_json(out) if v.get("verdict") in ("real", "false", "arguable")}
@@ -774,7 +784,7 @@ def judge(job, rows, qs):
             continue
         else:
             r["status"], r["note"] = ("Confirmed", "") if v["verdict"] == "real" else ("Check", "arguable")
-            r["fix"] = f"{r.get('fix') or ''} ({v['why']})" if v.get("why") else r.get("fix")
+            r["why"], r["fix"] = v.get("why") or "", v.get("fix") or r.get("fix")
             r["source"] = v.get("source") or r.get("source")
             if r.get("type") == "key" and v.get("right"):
                 r["right"] = v["right"]
@@ -972,10 +982,17 @@ def proofread(jid, d):
           f"{len(qs)} questions read. Each was checked by a proofreader and solved again without the key. A "
           "final reader then tried to defend the paper on every reported error. **Confirmed** = the error is real. **Check** = arguable, "
           "your decision.", "",
-          "| Q no. | Status | Type | Problem | Suggested fix | Source |", "|---|---|---|---|---|---|"]
-    md += [f"| {cell(r['q'])} | {r['status']}{' (' + r['note'] + ')' if r.get('note') else ''} | {cell(r.get('type'))} | "
-           f"{cell(r.get('problem'))} | {cell(r.get('fix'))}{'. Right answer: ' + cell(r['right']) if r.get('right') else ''} | "
-           f"{cell(r.get('source'))} |" for r in rows]
+          "| Q no. | Verdict | Error | Why | Smallest change | Correct answer | Your key | Source |", "|---|---|---|---|---|---|---|---|"]
+    byno = {q["no"]: q for q in qs}
+    said = lambda r: r.get("right") or (byno.get(r["q"], {}).get("answer", "") if r["status"] == "Confirmed" else "")
+    mark = lambda r: "" if not keys.get(r["q"]) or not said(r) else " ✓" if norm_ans(keys[r["q"]]) == norm_ans(said(r)) else " ✗"
+    md += [f"| {cell(r['q'])} | {r['status']}{' (' + r['note'] + ')' if r.get('note') else ''} | "
+           f"{'Video: ' if r.get('type') == 'video' else ''}{cell(r.get('problem'))} | {cell(r.get('why'))} | {cell(r.get('fix'))} | "
+           f"{cell(said(r))} | {cell(keys.get(r['q'], 'none given'))}{mark(r)} | {cell(r.get('source'))} |" for r in rows]
+    bad = {r["q"] for r in rows}
+    fine = [n for n in nos if n not in bad]
+    if fine and not missing:
+        md += ["", f"**No {'major ' if major else ''}error:** Q{', '.join(fine)}"]
     if notes:
         md.insert(1, f"\n**Your instructions:** {notes}")
     if auto:

@@ -32,7 +32,7 @@ def reply_for(prompt):
         with open(m.group(1), encoding="utf-8") as f:
             c = json.load(f)
         return m.group(2), json.dumps([{"id": x["id"], "verdict": "false" if "false alarm" in x["claim"]["problem"] else "real",
-                                        "right": "B", "why": "Judged", "source": "NCERT XI Ch 8"} for x in c])
+                                        "right": "B", "why": "Judged", "fix": "Change the key to B", "source": "NCERT XI Ch 8"} for x in c])
     m = re.search(r"Save only a JSON object to (.+?\.json), question number", prompt)
     if m:
         return m.group(1), '{"1": "B"}'
@@ -177,7 +177,8 @@ with open(report, encoding="utf-8") as f:
 print(text[:900])
 assert "Confirmed" in text, "the wrong key was not reported"
 assert MARK in text, "the instructions are not in the report"
-assert "found fine" in text and "| fact |" not in text and "tiny spelling" not in text, "false alarms or small points were reported"
+assert "| B | A ✗ |" in text and "Change the key to B" in text, text
+assert "found fine" in text and text.count("false alarm") == 0 and "tiny spelling" not in text, "false alarms or small points were reported"
 seen = [c["text"] for c in CALLS if MARK in c["text"]]
 assert seen and all("Save only a JSON list" in t for t in seen), "instructions must reach the proofreaders, and never the blind solver"
 
@@ -190,7 +191,7 @@ def watched(src, out):
 
 prepare, app.video.prepare = app.video.prepare, watched
 job = run("/api/proofread", {"text": "1. Q", "video": "lecture.mp4"})
-assert "| video |" in job["result"] and any(p["label"] == "Video solution" for p in job["parts"]), job["result"]
+assert "Video: " in job["result"] and any(p["label"] == "Video solution" for p in job["parts"]), job["result"]
 app.video.prepare = prepare
 j = json.loads(call("/api/proofread", {"text": "1. Q", "video": "missing.mp4"}))["id"]
 while json.loads(call(f"/api/job/{j}"))["status"] == "running":

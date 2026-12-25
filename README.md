@@ -123,7 +123,7 @@ Version 1.5 and older cannot update themselves: run the install line once more t
 3. **A reviewer** gets every disagreement and fixes the key or rewrites the question.
 4. **Automatic checks** look for missing keys, repeated questions or options, invalid numeric answers and answers bunched on one letter.
 
-When you proofread your own paper, a final reader (Opus, if your plan has it) takes every reported error and tries to defend the paper against it. Errors that hold are marked **Confirmed**, arguable ones **Check**, and false alarms are listed separately as fine.
+When you proofread your own paper, a final reader (Opus, if your plan has it) takes every reported error and tries to defend the paper against it. Errors that hold are marked **Confirmed**, arguable ones **Check**, and false alarms are listed separately as fine. Each error comes with the smallest change that fixes it, so existing solutions and videos stay valid where possible.
 
 This catches many mistakes, not all of them. Read every paper once before it goes to students.
 
