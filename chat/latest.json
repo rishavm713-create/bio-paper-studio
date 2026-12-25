@@ -1,10 +1,12 @@
 {
- "version": 4,
+ "version": 5,
  "files": {
-  "SKILL.md": "31e06cc48f2d9538a23c4f17133a8d70e76046d5fe113cdaa68849f4741b09b5",
+  "SKILL.md": "b6fd6bd5e9df4f624975291aa59a4984da579677a2fdd3d481971b6ff1cbdb35",
   "lessons.md": "15302e342ad42ad732f771a9eb846a472c72493be865f3fdc48b0b7ecb32941f",
   "place.py": "a5c9e614e0765df24210ae9da1be1681815bc4b2c9e52b1e0920c6bce8221615",
   "ncert-pages.json": "3a7975d2438251ff761b9c9cc0f61bbf4d9212121692680e2c6f23602f54934f",
-  "update.py": "0ec49d94926db902fb89ebfefcf1bc396e0a753ced9f7c53e8e22653a383e1d4"
+  "update.py": "a684d268b9657759dfda49a18e5cf836466829adef65ecce53ef1006fd6fe545",
+  "find_video.py": "9f5d5501d9ae6285e42a03e7602394f9d9a0da7408c12b5f1efc0e63b33deb14",
+  "THIRD-PARTY.md": "7ac1896286c4475b7a8c6051cca8c397ed2e081f83f81b0da0e794b997c2f9d7"
  }
 }

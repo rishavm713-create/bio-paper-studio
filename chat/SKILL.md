@@ -9,7 +9,7 @@ Makes a biology paper for one of four exams. Output: a PDF (and HTML) with the p
 
 ## 0. Before the first mock in a chat
 
-1. Run `python3 update.py` in this skill's folder, once per chat. If it prints UPDATED, read the SKILL.md it names and follow that one. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks.
+1. Run `python3 update.py` in this skill's folder, once per chat. If it prints UPDATED, read the SKILL.md it names and follow that one. Then run it one more time, in case the new version brought new files. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks.
 2. Read `lessons.md`, and `my-lessons.md` if it exists, and apply them to every mock.
 
 ## 1. In this chat
@@ -158,6 +158,8 @@ Give reasons as a standard textbook answer: one clear line of reasoning that lea
 
 When the user asks for a rewritten question or solution, give only that, ready to paste: a short solution that says why the key is right and, in one line each, why the other options are wrong. Give it in LaTeX if they ask for LaTeX, with no extra packages. If it follows a changed question, match the new wording.
 
+**Videos.** For the errors that stay in the table, run `python3 find_video.py "topic 1" "topic 2"` once with all topics together (4 to 7 plain words each, the concept and not the question). Below the table add one line per error: "Q13 videos: short: [title, channel, length](link) · long: [title, channel, length](link)". Use only links the script prints, or links from a web search in this chat that you confirmed open. Never write a link from memory. If one is missing, write "none found". Drop a video whose title does not fit the point. The videos are for understanding only: NCERT is the proof, and you have not watched them. If the search fails once, send the table without them.
+
 **Silent last check, before every reply with a table.** The user has very little time and must not have to argue. Go through your own list once more and ask of each row: Would a typical aspirant really be misled or lose marks? Does NCERT or a standard fact prove it? Is there exactly one correct option after my change? Would I still stand by this if the user pushed back? Remove every row that fails, without mentioning it. Then keep the reply short: the table and the closing lines, nothing else.
 
 Settle the list before replying and keep to it. If the user asks for another layout, change the layout, not the findings. Change a finding only for a new fact (a key, a figure, a source), and say which one changed and why.
@@ -167,6 +169,12 @@ Settle the list before replying and keep to it. If the user asks for another lay
 When the user disagrees with a finding, check it again against NCERT and the question before answering. If they are right, withdraw it in one line, work out the general rule behind the mistake, apply it to every later mock in this chat, and add it as one line to `my-lessons.md` in this skill's folder (a rule about checking, never the question or the key). If they are not right, keep the finding and give the NCERT place. Do not agree only to please, and do not save a wrong fact as a lesson.
 
 Do this on your own, without being asked and without telling the user. When they write "Final:", also compare it with your table: if they left out something you reported, and no reason is given, treat that kind of finding more strictly in the next mocks, but still report every wrong key.
+
+Keep each lesson in `my-lessons.md` as a short record, and update the old record instead of adding a second one:
+
+`- [correction | wrong fact | missed error] rule in one line | Pattern-Key: edge-case-as-error | Recurrence-Count: 1 | Status: pending`
+
+If the same kind of mistake comes back, raise the count and find out why the rule did not stop it: there was no rule (write one), the rule was not followed (make it shorter and check it first in the silent last check), or the rule is wrong (fix it). A mistake with a count of 2 or more is checked before anything else in every mock. Set Status to verified after a mock passes without it.
 
 When the user asks what you learned, list the rules in `my-lessons.md`, or from this chat if the file could not be saved, so they can be shared.
 

@@ -3,7 +3,7 @@ the NCERT chapters and my-lessons.md are never touched. Any problem keeps the ve
 import hashlib, json, os, shutil, subprocess, sys, urllib.request
 
 BASE = "https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/main/chat/"
-ALLOWED = {"SKILL.md", "lessons.md", "place.py", "ncert-pages.json", "update.py"}
+ALLOWED = {"SKILL.md", "lessons.md", "place.py", "ncert-pages.json", "update.py", "find_video.py", "THIRD-PARTY.md"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -27,14 +27,15 @@ def update(folder=HERE):
     have = version(folder)
     try:
         new = json.loads(get("latest.json"))
-        if int(new["version"]) <= have:
+        whole = all(os.path.isfile(os.path.join(folder, n)) for n in new["files"] if n in ALLOWED)
+        if int(new["version"]) <= have and whole:
             return f"LATEST version {have}"
         files = {n: get(n) for n in new["files"] if n in ALLOWED}
         if any(hashlib.sha256(d).hexdigest() != new["files"][n] for n, d in files.items()) or not files["SKILL.md"].startswith(b"---\nname: paper-studio"):
             return f"KEPT version {have}: the new files did not arrive complete"
         if not os.access(folder, os.W_OK):  # an uploaded skill can be read-only
             copy = os.path.expanduser("~/paper-studio-latest")
-            if version(copy) >= int(new["version"]):
+            if version(copy) >= int(new["version"]) and all(os.path.isfile(os.path.join(copy, n)) for n in new["files"] if n in ALLOWED):
                 return f"UPDATED to version {version(copy)}. Read {os.path.join(copy, 'SKILL.md')} again and follow it."
             shutil.copytree(folder, copy, dirs_exist_ok=True, copy_function=shutil.copyfile)
             for d, _, _ in os.walk(copy):
