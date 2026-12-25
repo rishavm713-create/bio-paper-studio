@@ -131,7 +131,7 @@ Use this when she gives a paper she made (PDF, Word, image or pasted text) and a
 
 Work in this order, so nothing is missed:
 1. Copy her paper question by question exactly as written (keep her mistakes).
-2. Solve every question yourself without looking at her key, then compare. A key is wrong only if your solve and a re-check against NCERT both disagree with it; otherwise mark it "Check".
+2. HARD RULE for every single question, in this order: (a) open `references/ncert/` and find the lines on the point it tests; (b) mark every option true or false against those lines, the keyed one included, and settle the answer; (c) only then look at the key and compare. The key, the options, the solution and a video can each be wrong, so trust none of them. Never report or clear a question from memory, and never send a report that says NCERT was not checked: check it first. A key is wrong only if your solve and NCERT both disagree with it; otherwise mark it "Check". Say which questions NCERT does not cover.
 3. Go through the checklist below for each question, then for the whole paper (repeats, numbering, balance).
 Bio Paper Studio does this with several proofreaders in parallel plus a separate blind solver, and marks key errors "Confirmed" when both agree.
 

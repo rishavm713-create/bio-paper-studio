@@ -41,12 +41,15 @@ def reply_for(prompt):
         return m.group(1), json.dumps([{"q": "1", "type": "key", "problem": "wrong key", "fix": "B", "source": "NCERT",
                                         "right": "B", "sure": True},
                                        {"q": "1", "type": "fact", "problem": "false alarm here", "fix": "none", "sure": True},
+                                       {"q": "2", "type": "ok", "source": "NCERT XI Ch 10"}, {"q": "3", "type": "ok", "source": "not in NCERT"},
                                        {"q": "1", "type": "spelling", "problem": "tiny spelling point", "fix": "x", "sure": True}])
     m = re.search(r"((?:[A-Za-z]:\\|/)[^\n\"]*?paper\.json)", prompt)
     if m:
         return m.group(1), json.dumps({"title": "T", "sections": [{"name": "S", "questions": [
             {"no": "1", "type": "MCQ", "marks": 4, "q": "Powerhouse of the cell?",
-             "options": ["Nucleus", "Mitochondria", "Ribosome", "Golgi"], "answer": "A", "solution": ""}]}]})
+             "options": ["Nucleus", "Mitochondria", "Ribosome", "Golgi"], "answer": "A", "solution": ""},
+            {"no": "2", "type": "MCQ", "marks": 4, "q": "Crossing over?", "options": ["Leptotene", "Zygotene", "Pachytene", "Diplotene"], "answer": "C", "solution": ""},
+            {"no": "3", "type": "MCQ", "marks": 4, "q": "Which enzyme cuts at GAATTC?", "options": ["HindIII", "EcoRI", "BamHI", "SalI"], "answer": "B", "solution": ""}]}]})
     return None
 
 
@@ -178,6 +181,7 @@ print(text[:900])
 assert "Confirmed" in text, "the wrong key was not reported"
 assert MARK in text, "the instructions are not in the report"
 assert "| B | A ✗ |" in text and "Change the key to B" in text, text
+assert "Q2 (NCERT XI Ch 10)" in text and "does not cover it:** Q3" in text, text
 assert "found fine" in text and text.count("false alarm") == 0 and "tiny spelling" not in text, "false alarms or small points were reported"
 seen = [c["text"] for c in CALLS if MARK in c["text"]]
 assert seen and all("Save only a JSON list" in t for t in seen), "instructions must reach the proofreaders, and never the blind solver"

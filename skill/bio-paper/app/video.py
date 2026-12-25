@@ -50,6 +50,19 @@ def download(link, out):
     return path
 
 
+def sound(src):
+    """The sound as 16 kHz mono numbers (read here, because faster-whisper's own reader breaks with newer versions of av)."""
+    import av
+    import numpy as np
+    parts, to = [], av.AudioResampler(format="s16", layout="mono", rate=16000)
+    with av.open(src) as c:
+        for f in c.decode(audio=0):
+            f.pts = None
+            parts += [r.to_ndarray().reshape(-1) for r in to.resample(f)]
+        parts += [r.to_ndarray().reshape(-1) for r in to.resample(None)]
+    return np.concatenate(parts).astype(np.float32) / 32768.0
+
+
 def speech(src, out):
     """transcript.txt with one timed line per sentence."""
     lines = []
@@ -63,7 +76,7 @@ def speech(src, out):
             lines = [(int(r["start"]) / 1000, r["text"]) for r in csv.DictReader(f)]
     elif has("faster_whisper"):
         from faster_whisper import WhisperModel
-        parts, _ = WhisperModel(os.environ.get("BIO_WHISPER_SIZE", "small"), compute_type="int8").transcribe(src, vad_filter=True)
+        parts, _ = WhisperModel(os.environ.get("BIO_WHISPER_SIZE", "small"), compute_type="int8").transcribe(sound(src), vad_filter=True)
         lines = [(p.start, p.text) for p in parts]
     else:
         raise Problem(SETUP)
@@ -105,7 +118,6 @@ def pictures(src, out):
     with av.open(src) as c:
         if not c.streams.video:
             return
-        c.streams.video[0].thread_type = "AUTO"
         for f in c.decode(video=0):
             if f.time is not None and f.time >= len(small) * STEP:
                 small.append(f.to_image(width=W, height=H).convert("L").tobytes())

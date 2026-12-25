@@ -812,15 +812,19 @@ def chunk_prompt(src, cpath, out, allq, notes="", major=False):
     return (f"Follow the rules in {SKILL_MD}, section 6 'Proofread mode'. Do not ask questions.\n\n"
             f"{cpath} holds some questions copied from her paper (field \"no\" is her question number). The original "
             f"is: {src[:300]}. Check ONLY these questions, against NCERT 2026-27 and references/ (read the matching "
-            "NCERT chapter text before judging a fact). For each question: solve it yourself first, then compare with "
-            "her key; check every option for a second correct answer; check facts, numbers, scientific names and "
+            "NCERT chapter text before judging a fact). The key, the options and the solution can each be wrong, so trust none of them. "
+            "HARD RULE, for every single question, in this order: "
+            f"(1) open the NCERT text in {REFS}/ncert/ and find the lines on the point it tests; (2) mark every option true or false "
+            "against those lines, the keyed one included, and settle the answer; (3) only then look at her key and compare. Never "
+            "report or clear a question from memory. Name the NCERT place in \"source\"; if NCERT does not cover it, write \"not in NCERT\". A second correct option, a keyed option that NCERT contradicts, or no correct option is an error. Check facts, numbers, scientific names and "
             "italics, units, wording (missing bold NOT/INCORRECT, double negatives, giveaways) and format. "
             "If a spelling or italics problem might be a copying slip, confirm it in the original before reporting.\n"
             f"The other questions in the paper (to catch repeats): {allq[:6000]}\n\n{her_instructions(notes)}{MAJOR if major else ''}"
             f'Save only a JSON list to {out}: [{{"q": "12", "type": "key|fact|spelling|language|format|repeat", '
             '"problem": "...", "fix": "...", "source": "NCERT XI Ch 8", "right": "C", "sure": true}]. '
             '"right" only for key problems (the correct answer). "sure": false when you are not certain. '
-            "Leave out questions with no problem. Save [] if all are fine. Reply with one line.")
+            "For every question with no problem add {\"q\": \"13\", \"type\": \"ok\", \"source\": \"NCERT XII Ch 5, Meselson and Stahl\"}: the place "
+            "in NCERT that supports the key, or \"not in NCERT\" when you relied on other knowledge. Every question must appear. Reply with one line.")
 
 
 def paper_source(path, text, scratch):
@@ -942,6 +946,8 @@ def proofread(jid, d):
             rows += [r for r in found[i] if isinstance(r, dict)]
         else:
             missing.append(f"Q{c[0]['no']}-Q{c[-1]['no']}")
+    support = {str(r.get("q", "")).lstrip("Qq "): str(r.get("source") or "") for r in rows if r.get("type") == "ok"}
+    rows = [r for r in rows if r.get("type") != "ok"]
     if isinstance(found.get("video"), list):
         rows += [dict(r, type="video") for r in found["video"] if isinstance(r, dict)]
     if major:
@@ -992,7 +998,15 @@ def proofread(jid, d):
     bad = {r["q"] for r in rows}
     fine = [n for n in nos if n not in bad]
     if fine and not missing:
-        md += ["", f"**No {'major ' if major else ''}error:** Q{', '.join(fine)}"]
+        proof = lambda n: support.get(n, "") if "not in ncert" not in support.get(n, "").lower() else ""
+        backed, rest = [n for n in fine if proof(n)], [n for n in fine if not proof(n)]
+        unseen = [n for n in rest if not support.get(n)]
+        rest = [n for n in rest if n not in unseen]
+        md += ["", f"**No {'major ' if major else ''}error, checked against NCERT:** " + ("; ".join(f"Q{n} ({cell(proof(n))})" for n in backed) or "none")]
+        if rest:
+            md += ["", f"**No error found, but NCERT does not cover it:** Q{', Q'.join(rest)}"]
+        if unseen:
+            md += ["", f"**NCERT check missing, look at these yourself:** Q{', Q'.join(unseen)}"]
     if notes:
         md.insert(1, f"\n**Your instructions:** {notes}")
     if auto:
