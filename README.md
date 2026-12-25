@@ -29,7 +29,7 @@ You need a Claude chat that can open files and run code. There is nothing to ins
 
 It looks for newer rules here before every mock. The NCERT chapters are not in the download: the chat fetches them from ncert.nic.in, which can take several minutes the first time.
 
-Prefer an app on your own computer? [Install the desktop app](docs/APP.md#install-the-app) (Windows or Mac, needs Claude Code). It makes papers, proofreads and checks video solutions, but does not have the newest checking rules yet.
+Prefer an app on your own computer? [Install the desktop app](docs/APP.md#install-the-app) (Windows or Mac, needs Claude Code). It has the same checking rules as the chat version.
 
 ## What a finding looks like
 

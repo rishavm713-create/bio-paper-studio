@@ -13,7 +13,7 @@ Papers and proofreading on your own computer, in Claude Code or by clicking. Bac
 
 ## Install the app
 
-The app makes papers and checks them on your own computer. The newest checking rules (severity levels, keeping your key, LaTeX lines) are in the [chat version](../README.md#start-here) and are not in the app yet.
+The app makes papers and checks them on your own computer. It follows the same checking rules as the [chat version](../README.md#start-here).
 
 You need [Claude Code](https://claude.com/claude-code) and a paid Claude plan. Open Claude Code, paste the line for your computer, and allow it to run.
 
@@ -94,9 +94,9 @@ Ask for the learning report in the app or in Claude Code to see all of it. You c
 
 ## Automatic updates
 
-The app checks this repository for a new release each time it opens, installs it, and then starts. Using the skill in Claude Code checks at most once a day. Your papers, PIN, preferences, NCERT chapters and past papers are left alone. If you are offline or the download fails its checks, you keep the version you have.
+The app checks this repository for a new release, or a fix to the one you have, each time it opens, installs it, and then starts. Using the skill in Claude Code checks at most once a day. Your papers, PIN, preferences, NCERT chapters and past papers are left alone. If you are offline or the download fails its checks, you keep the version you have.
 
-Version 1.5 and older cannot update themselves: run the install line once more to get 1.6. To turn updates off, set `BIO_NO_UPDATE=1`.
+Version 1.5 and older cannot update themselves: run the install line once more to get 2.0. To turn updates off, set `BIO_NO_UPDATE=1`.
 
 ## How answers are checked
 
@@ -105,7 +105,7 @@ Version 1.5 and older cannot update themselves: run the install line once more t
 3. **A reviewer** gets every disagreement and fixes the key or rewrites the question.
 4. **Automatic checks** look for missing keys, repeated questions or options, invalid numeric answers and answers bunched on one letter.
 
-When you proofread your own paper, nothing in it is taken as proof: every option is checked against the NCERT text, including the keyed one, and the report names the NCERT source for the questions that pass. Then a final reader (Opus, if your plan has it) takes every reported error and tries to defend the paper against it. Errors that hold are marked **Confirmed**, arguable ones **Check**, and false alarms are listed separately as fine. Each error comes with the smallest change that fixes it, so existing solutions and videos stay valid where possible.
+When you proofread your own paper, nothing in it is taken as proof: every option is checked, including the keyed one, and the report names the NCERT source for the questions that pass. A question from outside NCERT is traced with a web search to the past paper, textbook or study it comes from. Then a final reader (Opus, if your plan has it) takes every reported error and tries to defend the paper against it. Errors that hold are ranked **Critical**, **Serious** or **Moderate**, arguable ones are marked **Needs your eye**, and false alarms are listed separately as fine. Each error comes with the smallest change that fixes it, so existing solutions and videos stay valid where possible.
 
 This catches many mistakes, not all of them. Read every paper once before it goes to students.
 
@@ -139,6 +139,7 @@ No code changes: the app builds its exam list, subjects and chapters from data f
 - The app listens only on your own computer and is locked with your PIN.
 - When it checks for updates, the app contacts GitHub. It sends nothing about you or your papers.
 - Finished papers stay in your `BioPapers` folder.
+- When a paper is checked, Claude may search the web for the concept or experiment behind a question. It is told never to search for the question itself. For serious errors the app also searches YouTube for the concept.
 - Papers and files you upload are sent to Claude through your own account, so check your institute's rules before uploading its papers.
 
 ## Troubleshooting

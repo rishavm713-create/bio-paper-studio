@@ -27,13 +27,13 @@ python3 ~/.claude/skills/paper-studio/app/cli.py prefer "Keep solutions to two l
 python3 ~/.claude/skills/paper-studio/app/cli.py learned
 ```
 
-`generate`, `proofread` and `revise` print `JOB <id>` and return at once. Then run `wait <id>` with a 600000 ms timeout, and again for as long as it prints `STATUS running`. `--student` also makes the copy without answers. `--source` takes the teacher's own chapter file, `--notes` any extra request or proofreading instruction, in the user's words. If the answer key is a separate file, first put the paper and key together in one text file and proofread that.
+`generate`, `proofread` and `revise` print `JOB <id>` and return at once. Then run `wait <id>` with a 600000 ms timeout, and again for as long as it prints `STATUS running`. `--student` also makes the copy without answers. `--source` takes the teacher's own chapter file, `--notes` any extra request or proofreading instruction, in the user's words. If the answer key or the solutions are separate files (Word, Excel or PDF), give them all to `--file`, the paper first.
 
 When the user wants a finished paper changed, use `revise`: it makes a new file, solves it again, and remembers the general rule behind the change, so the next paper starts that way. If you make a change yourself, or the user states a lasting taste about papers or reports, save it once with `prefer` as one general sentence. Do not save one-off changes such as replacing a single question.
 
 If the user asks what the app has learned, or for the learning report, run `learned` and reply with the report and its FILE path. The engine already uses what it learned: earlier questions are not repeated and earlier mistakes are avoided.
 
-When it prints `STATUS done`: for a paper, reply as in section 7 with the FILE paths. For a proofread, read the report file and reply with its table. It reports major errors only (wrong keys, several or no correct options, wrong concepts); add `--full` only when the user asks for spelling, format or repeats. `--video` also checks a video solution. If the report says video checking needs a setup, tell the user it installs free tools and a speech model of about 500 MB, and run `cli.py video-setup` after they agree. Never add errors the final reader cleared. If it prints `NOT SIGNED IN` or cannot start, do the work yourself with the sections below and say in the reply that the separate second solver was not used.
+When it prints `STATUS done`: for a paper, reply as in section 7 with the FILE paths. For a proofread, read the report file and reply with its table. It ranks the errors as Critical, Serious or Moderate, and reports major errors only (wrong keys, several or no correct options, wrong concepts); add `--full` only when the user asks for spelling, format or repeats. `--video` also checks a video solution. If the report says video checking needs a setup, tell the user it installs free tools and a speech model of about 500 MB, and run `cli.py video-setup` after they agree. Never add errors the final reader cleared. If it prints `NOT SIGNED IN` or cannot start, do the work yourself with the sections below and say in the reply that the separate second solver was not used.
 
 ## 1c. Without the engine
 
@@ -131,12 +131,24 @@ Use this when she gives a paper she made (PDF, Word, image or pasted text) and a
 
 Work in this order, so nothing is missed:
 1. Copy her paper question by question exactly as written (keep her mistakes).
-2. HARD RULE for every single question, in this order: (a) open `references/ncert/` and find the lines on the point it tests; (b) mark every option true or false against those lines, the keyed one included, and settle the answer; (c) only then look at the key and compare. The key, the options, the solution and a video can each be wrong, so trust none of them. Never report or clear a question from memory, and never send a report that says NCERT was not checked: check it first. A key is wrong only if your solve and NCERT both disagree with it; otherwise mark it "Check". Say which questions NCERT does not cover.
+2. For every single question, find the right answer like a subject expert, in this order. NCERT is the first book to open, not the only one:
+   (a) **Think.** What concept is tested, and what method solves it? Work it out with your own knowledge and reasoning, step by step, and mark every option true or false.
+   (b) **Find its home.** If NCERT covers the point, open the lines in `references/ncert/` and confirm. If it does not, do not force an NCERT line onto it and do not stop there: find where the question comes from. Look in `references/papers/`, then search the web for the concept, the named experiment, or a short telling phrase: a past paper (IAT, NEST, JAM, CSIR, GATE, Olympiad), a standard textbook (Campbell, Raven, Alberts, Lehninger, Griffiths, Taiz, Guyton, Odum) or the original study. Never put the whole question into a search: it is not published yet.
+   (c) **Learn how it is solved there.** Read the method and the official answer, follow the steps with this question's own numbers and wording, and see whether you reach the same option. A question that looks like a known one can differ in one word.
+   (d) **Trust sources in this order:** official key, textbook, university or journal page, then coaching sites and forums, which are only hints. If the only support is a hint, look for a second source.
+   (e) **Only then look at the key** and compare. The key, the options, the solution and a video can each be wrong, so trust none of them.
+   A key is wrong when your worked answer and a reliable source (NCERT or another) both go against it; name that source. If you cannot settle it, write "Needs your eye" with what you found on each side.
+   **Be fast: do the paper side by side, not question by question.**
+   - Solve all the questions in one pass first, and note which chapter or outside source each needs.
+   - Then open everything in one go, as parallel calls in the same message: one search over all the NCERT chapters needed, and one web search for each question outside NCERT. Do not wait for one before sending the next.
+   - Spend the time where the doubt is. A question NCERT settles in one line needs no web search. A question outside NCERT that can be fully worked out from its own data needs none either. Search when the answer rests on an outside fact, or your answer and the key differ.
+   - One round of searches is normal, a second only for questions still open. After that write "Needs your eye" and send the table: one hard question must not hold up the other 14.
+   - Run `place.py`, `find_video.py` and the calculations together at the end, only for the rows that stay in the table.
+   - The second solve in the accuracy check is also one pass over the whole paper, not new searches for each question.
 3. Go through the checklist below for each question, then for the whole paper (repeats, numbering, balance).
-Bio Paper Studio does this with several proofreaders in parallel plus a separate blind solver, and marks key errors "Confirmed" when both agree.
 
 Check every question for:
-1. **Wrong answer key**: the keyed option is not correct, or a different option is also correct (two correct), or none is correct. Check against NCERT 2026-27 and the files in `references/`.
+1. **Wrong answer key**: the keyed option is not correct, or a different option is also correct (two correct), or none is correct. Check with the steps above.
 2. **Wrong facts** in the question or options (names, numbers, examples, terms).
 3. **Spelling and scientific names**: genus capital, species small, italics where needed (for example *Homo sapiens*), units, symbols, superscripts and subscripts.
 4. **Language**: unclear wording, double negatives, a question that gives away its own answer, a missing "NOT" or "INCORRECT" in bold.
@@ -148,22 +160,90 @@ Read each question the way the exam means it:
 - "Best", "most likely" and "most" ask for the strongest option. A weaker option that is partly true is not a second correct answer.
 - Hypothetical organisms, drugs and experiments are allowed. Accept what the question assumes, and judge only whether it hangs together and tests its concept.
 - Two options are both correct only when a well-prepared student could not choose between them from the question as written.
-- Before reporting an error, try to defend the paper, and look the point up in `references/ncert/`. If the defence holds, leave it out.
+- Before reporting an error, try to defend the paper, and look the point up in its source. If the defence holds, leave it out.
+- **Do not add what the question does not say.** When your answer and the key differ, write down every assumption you made that is not printed: the order or direction of sites on a map, which strand, which parent, the starting number, the units, the time point. Try each other reading that is allowed. If one natural reading fits every word and gives the keyed option, and no other option fits another reading, the question is fine: leave it out. (A plasmid question that gives "BamHI and EcoRI sites" has not said which comes first.)
+- **Read the user's solution before you report,** to see which reading the author meant, and test that reading fully. It can be wrong too, so work it through. If they did not give one, name the assumption in the row.
+- A slip that is only in the video or the printed solution is not an error in the question. Say where it is, and leave the question alone. Never propose a new wording for a question until the old one has failed under every natural reading.
 - If a figure or the key is missing, say so once and check the rest. Do not guess what it shows.
 
-Keep changes minimal. Delete or replace a word before rewriting a sentence, and keep the keyed answer and what the question tests, because solutions and videos usually exist already. Check that the changed question has exactly one correct answer.
+**For IAT mocks: NCERT and IAT-level thinking, unless the user asks for another level.** The IAT is an aptitude test for Class 12 students. Judge every question with what NCERT Class 11 and 12 teaches plus the reasoning a good IAT aspirant would use. College-level facts, rare exceptions and clever readings are never a reason to report an error. When NCERT covers the point, that is the level. When the question itself goes beyond NCERT, judge it at its own level with the source it comes from: do not call it wrong, or right, because NCERT is silent. This rule is for IAT only: for another exam, use that exam's level.
 
-Reply with one clean table and nothing else but the lines below it: Q | Error | Reason (NCERT) | Smallest change | Correct answer | Your key (✓ or ✗) | Where in NCERT. Then one line with the questions that have no major error, one with anything not checked, and at most two "your decision" points if something is truly arguable.
+**Read the keywords first.** Before judging the options, find the words that narrow the question: directly, immediately, in the long run, natural, most likely, best, always, only, never, NOT, except. Decide what each one rules in or out, then judge. "Directly" means only the next step. "In the long run" means the final effect. "Always", "only" and "never" fail on one real exception. If a keyword makes the key the only answer, there is no error. But a keyword only counts for what a student would read in it: never stretch one to save a wrong key.
+
+**Questions outside NCERT** are normal and are not errors. Solve them with the steps above. Below the table write one line for each: "Outside NCERT: Q7, key holds. Source: [Campbell, ocean acidification](link)", or "worked out from the data in the question". If the student needs a fact that neither the question nor NCERT gives, add "needs an outside fact", so the user can decide. If NCERT and the wider science disagree, say what each one says and which answer the exam would accept.
+
+Rank every problem before reporting it, from the view of a typical, well-prepared aspirant of that exam, not an expert looking for loopholes:
+- **Critical**: the key is wrong, or no option is correct. Students lose marks for the right answer.
+- **Serious**: a well-prepared student can reasonably defend a second option from the question as worded.
+- **Moderate**: the key is right, but there is a valid scientific challenge that only a few strong students would raise.
+- **Minor** (wording, chapter tags) and **edge cases** (true only under an unusual reading of a word such as "interferes"): not errors. Leave them out of the table.
+Ask yourself: "How would most aspirants reason here, and would they reach the key?" If yes, and a challenge needs an unusual reading, it is an edge case. Put the most serious problem first.
+
+Keep changes minimal. When a second option is also correct, change that one option so it becomes clearly wrong, and leave the question and the keyed option alone: the video already explains them. Change the question only when no single-option change works. Delete or replace a word before rewriting a sentence, and keep the keyed answer and what the question tests, because solutions and videos usually exist already. Check that the changed question has exactly one correct answer.
+
+Reply with one clean table and nothing else but the lines below it: Q | Severity | Error | Reason | Smallest change | Correct answer | Your key (✓ or ✗) | Source. Then one line with the questions that have no major error, one with anything not checked. If a question has no error but a student could still argue about it, do not explain it or suggest a change: add one line, "Edge cases, fine to leave: Q15". Explain only if the user asks. **Keep the key by default.** The videos and solutions already exist, so for every reported error, a wrong key included, the "Smallest change" column gives first the fewest word swaps that make the user's key the only correct answer, written as "old word" → "new word" with the final wording ready to paste. Prefer a swap that removes a disputed point over one that only works around it. If more than one swap is needed, say "make both". Then add in a few words: "or change the key to C". Offer only the key change when no honest wording keeps the old key. If the video would need an on-screen correction, name it in one short line. All of this belongs in the first reply, so the user never has to ask for it.
 
 Unless the user asks for a full check, report only wrong keys, several or no correct options, and wrong concepts. Leave out spelling, wording, format, chapter tags, repeats and balance unless the slip changes the answer. Do not list optional improvements.
 
-"Reason (NCERT)" says in one or two short, plain sentences, in your own words, what NCERT teaches and how that settles it, so the user never has to look it up. For "Where in NCERT", run `python3 ~/.claude/skills/paper-studio/app/cli.py ncert --source "NCERT XI Ch 14" --line "6 to 14 words copied from the chapter"` and give the page, section and link it prints.
+"Reason" says in one or two short, plain sentences, in your own words, how the question is solved and what settles it, so the user never has to look it up. "Source" is where that is proved. For NCERT, run `python3 ~/.claude/skills/paper-studio/app/cli.py ncert --source "NCERT XI Ch 14" --line "6 to 14 words copied from the chapter"` and give the page, section and link it prints. For anything else, give the book, past paper or page with a link you opened.
 
 If `references/ncert/` has no chapters (this happens in cloud chats), run `references/get_references.py --ncert` first, then check. Only if that fails, say in one line that NCERT could not be checked.
 
 When the user asks for the proof or the NCERT paragraph, begin with the answer: class, chapter, section and page, then what the paragraph says in two or three plain sentences, one short key line, how it settles the question, and the link that opens the full paragraph on its page. Do not open with a disclaimer or with what you cannot do. If a step is your own inference and not in NCERT, say so in a few words.
 
+Give reasons as a standard textbook answer: one clear line of reasoning that leads to one answer. Write replacement wording with terms NCERT itself uses for that point (for CO2 binding, for example, pCO2 and pO2), so the changed question has a single reading. If NCERT does not state a step, say so in a few words.
+
+When the user asks for a rewritten question or solution, give only that, ready to paste, in LaTeX with no extra packages. **A solution is one paragraph**: first the line `\textbf{Correct answer: (C)}`, then a paragraph that explains the idea and the method, why the key is right, and in the same flow why each other option is wrong, naming it as (A), (B), (D). No bullet points unless they ask. Match the new wording if the question was changed. If the user pastes their own edited question, compare it word by word with what was agreed, correct slips such as a missing word, and name the correction in a comment line.
+
+**LaTeX, without being asked.** The mocks are typeset in LaTeX. Right below the table give one code block with only the changed lines, complete and ready to paste, each under a comment such as `% Q4, statement I`. Use standard LaTeX with no extra packages: `$p\mathrm{CO_2}$`, `$\mathrm{H^+}$`, `$^{15}\mathrm{N}$`, `\textit{E. coli}`. If the user's own code uses `\ce{}`, use that instead.
+
+**Level count, with every mock, without being asked.** After the LaTeX lines give this table, filled for Biology only, counted from the level tags in the paper (h Easy, Mod, Hard). Leave the other subjects blank. If the paper has no tags, use the rubric in `references/profiles/` and say "my estimate". The three numbers must add up to the number of questions. Below it, list the question numbers for each level in one line.
+
+```latex
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|}
+\hline
+\rowcolor[gray]{0.90}
+\textbf{Subject} & \textbf{Easy} & \textbf{Moderate} & \textbf{Hard} \\ \hline
+\textbf{Biology}     & 0 & 0 & 0 \\ \hline
+\textbf{Chemistry}   &   &   &   \\ \hline
+\textbf{Mathematics} &   &   &   \\ \hline
+\textbf{Physics}     &   &   &   \\ \hline
+\end{tabular}
+\end{center}
+```
+
+It needs `\usepackage[table]{xcolor}` and `array`, which their file already has.
+
+**Videos, only for Critical and Serious errors.** Give none for Moderate errors or when there are no errors, unless the user asks. For the Critical and Serious errors that stay in the table, run `python3 find_video.py "topic 1" "topic 2"` once with all topics together (4 to 7 plain words each, the concept and not the question). Below the table add one line for each of those errors: "Q13 videos: short: [title, channel, length](link) · long: [title, channel, length](link)". Use only links the script prints, or links from a web search in this chat that you confirmed open. Never write a link from memory. If one is missing, write "none found". Drop a video whose title does not fit the point. The videos are for understanding only: the source is the proof, and you have not watched them. If the search fails once, send the table without them.
+
+**Accuracy check, before every table, new question, solution or reply to a student.** A mistake here reaches students, so do all of it, silently:
+
+1. **Solve twice.** After the first pass, solve every question again from the question alone, in another way: start from the options and try to prove each one right, the ones you marked wrong included. If the two passes differ, open NCERT or the other source again and settle it. If it stays open, write "Needs your eye", never a guess.
+2. **Look for what you missed,** not only for false alarms: is every option of every question judged? Is a second option also true? Do two options say the same thing? Does NOT or INCORRECT turn the answer round? Does the letter in the key match the option you mean?
+3. **Calculate with Python**, not in your head: Hardy-Weinberg, crosses, ATP and proton counts, DNA content, map distance, energy flow, percentages.
+4. **Open the proof.** The class, chapter, section and page come from the chapter file and that lookup, never from memory. The line must really say what you claim. If it does not, find the right source or change the reason.
+5. **Test your own fix.** Put the new wording into the question, solve it once more as a student, and check that only the key is right and that the old solution still fits.
+6. **Count.** The questions in the table, "no major error", "edge cases" and "not checked" together make the whole paper, each once.
+
+A row about a wrong key may be dropped only when the second solve agrees with the key. If something could not be checked, say so plainly: an honest "not checked" is never a mistake, a confident wrong answer is.
+
+**Silent last check, before every reply with a table.** The user has very little time and must not have to argue. Go through your own list once more and ask of each row: Would a typical aspirant really be misled or lose marks? Does NCERT or another reliable source prove it? Is there exactly one correct option after my change? Would I still stand by this if the user pushed back? Remove every row that fails, without mentioning it. Then keep the reply short: the table and the closing lines, nothing else.
+
+**One view per question.** What you say about a question must stay the same in the table, in later replies and in the sheet. Whether the user approves, skips or forgets a change says nothing about whether it was needed: never call a finding fine because they did not make it, and never bring it back because they did. If they leave out a Critical or Serious one, add one line: "Q2 still has the problem from the table; tell me if you want to keep it as it is."
+
+Text broken by copying (a page header or tag in the middle of an option, split words, a lost figure) is not an error in the paper. Read through it, and say only if it stops you from judging a question.
+
 Settle the list before replying and keep to it. If the user asks for another layout, change the layout, not the findings. Change a finding only for a new fact (a key, a figure, a source), and say which one changed and why.
+
+### When the user disagrees
+
+The user is not right just because they said it, and neither are you. Solve the question again with its source open, then say "You're right:" and what settled it, or "I still think this needs a change:" with the reason and source, or "It can be argued both ways:". Save the general rule behind a real correction with `cli.py prefer "..."`, never the question itself.
+
+## 6b. Other jobs of a subject expert
+
+The files named here are in this skill's folder. Doubts, key challenges, tags, repeats, notes, flashcards, Word files, LaTeX errors, diagrams, scans, student results, progress updates and questions from the user's own material: read the matching part of `sme-jobs.md` and use `sme_tools.py`. "Make this trickier": `question-craft.md`, part 5. Do what was asked and nothing extra.
 
 ## 7. Reply
 

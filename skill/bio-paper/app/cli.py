@@ -126,7 +126,7 @@ def main():
     g.add_argument("--notes", default="")
     g.add_argument("--source")
     r = sub.add_parser("proofread")
-    r.add_argument("--file", required=True)
+    r.add_argument("--file", required=True, nargs="+", help="the paper, then its key and solutions if they are separate files")
     r.add_argument("--notes", default="")
     r.add_argument("--full", action="store_true")
     r.add_argument("--video", default="")
@@ -185,7 +185,7 @@ def main():
             sys.exit(str(e))
 
     if a.cmd == "proofread":
-        return start("proofread", {"path": upload(a.file), "notes": app.clean(a.notes, 1000), "full": a.full, "video": a.video})
+        return start("proofread", {"path": upload(a.file[0]), "more": [upload(f) for f in a.file[1:5]], "notes": app.clean(a.notes, 1000), "full": a.full, "video": a.video})
     count = a.count or (sum(x[3] for x in app.EXAMS[a.exam]["layout"]) if a.type == "Mock" else 15)
     if not 1 <= count <= 200:
         sys.exit("questions must be 1 to 200")

@@ -9,6 +9,12 @@ A question may carry "figure": {"kind": ..., ...}. Kinds:
            generation = depth from parents; list spouses next to each other.
   plasmid  {"name": "pBR322", "size": 4361, "features": [{"name": "ampR", "start": 3293, "end": 4153}],
             "sites": [{"name": "EcoRI", "pos": 4359}]}
+  gel      {"lanes": [{"name": "Ladder", "bands": [1000, 500, 100]}, {"name": "1", "bands": [500]}]}  band sizes in bp or kDa
+  tubes    {"tubes": [{"name": "Round 1", "bands": [{"at": 0.5, "name": "hybrid"}]}]}  at = 0 top (light) to 1 bottom (heavy)
+  flow     {"nodes": [{"id": "a", "name": "TSH", "col": 0, "row": 1}], "arrows": [{"from": "a", "to": "b", "name": "", "inhibits": true}]}
+  pyramid  {"levels": [{"name": "Producers", "value": 10000}, {"name": "Herbivores", "value": 1000}]}  bottom first
+  cladogram {"tree": ["Shark", ["Frog", ["Lizard", "Pigeon"]]]}
+  punnett  {"parents": ["AaBb", "aabb"]}  gametes and offspring are worked out by the program
 svg(fig) returns inline SVG for HTML/PDF; tikz(fig) returns LaTeX (pdfLaTeX, tikz only).
 """
 import math
@@ -149,7 +155,111 @@ def _plasmid(f):
     return W, H, sh
 
 
-KINDS = {"graph": _graph, "bar": lambda f: _graph(f, bars=True), "pedigree": _pedigree, "plasmid": _plasmid}
+def _gel(f):
+    lanes = f["lanes"]
+    sizes = [math.log10(float(b)) for l in lanes for b in l["bands"]]
+    lo, hi = min(sizes), max(sizes)
+    W, H = 70 + 50 * len(lanes), 220
+    y = lambda b: 50 + 145 * (hi - math.log10(float(b))) / ((hi - lo) or 1)
+    sh = [("rect", 55, 25, 50 * len(lanes), 185, "#fff")]
+    for i, l in enumerate(lanes):
+        x = 80 + 50 * i
+        sh += [("text", x, 18, l["name"], "middle", 9), ("rect", x - 15, 30, 30, 5, "#fff")]
+        sh += [("rect", x - 15, y(b) - 2, 30, 4, "#111") for b in l["bands"]]
+    sh += [("text", 50, y(b) + 3, f"{b:g}", "end", 8) for b in lanes[0]["bands"]]
+    return W, H, sh
+
+
+def _tubes(f):
+    t = f["tubes"]
+    sh = []
+    for i, x in enumerate(t):
+        l = 30 + 95 * i
+        arc = [(l + 15 - 15 * math.cos(math.pi * k / 12), 165 + 15 * math.sin(math.pi * k / 12)) for k in range(13)]
+        sh += [("poly", [(l, 25), *arc, (l + 30, 25)], 1.2, None), ("text", l + 15, 16, x["name"], "middle", 9)]
+        for b in x["bands"]:
+            y = 40 + 115 * float(b["at"])
+            sh.append(("rect", l + 1, y - 3, 28, 6, "#999"))
+            if b.get("name"):
+                sh.append(("text", l + 34, y + 3, b["name"], "start", 8))
+    return 25 + 95 * len(t), 190, sh
+
+
+def _flow(f):
+    nodes, sh, box = f["nodes"], [], {}
+    w = max(len(n["name"]) for n in nodes) * 5.4 + 16
+    dx, dy = w + 62, 62
+    for n in nodes:
+        x, y = 10 + w / 2 + n["col"] * dx, 24 + n["row"] * dy
+        box[n["id"]] = (x, y)
+        sh += [("rect", x - w / 2, y - 13, w, 26, "#fff"), ("text", x, y + 3, n["name"], "middle", 9)]
+    for a in f["arrows"]:
+        (x1, y1), (x2, y2) = box[a["from"]], box[a["to"]]
+        ddx, ddy = x2 - x1, y2 - y1
+        d = math.hypot(ddx, ddy)
+        ux, uy = ddx / d, ddy / d
+        edge = min((w / 2 + 3) / abs(ux) if ux else 1e9, 16 / abs(uy) if uy else 1e9)
+        back = any(b["from"] == a["to"] and b["to"] == a["from"] for b in f["arrows"])
+        ox, oy = (-uy * 6, ux * 6) if back else (0, 0)
+        sx, sy, ex, ey = x1 + ux * edge + ox, y1 + uy * edge + oy, x2 - ux * edge + ox, y2 - uy * edge + oy
+        sh.append(("line", sx, sy, ex, ey, 1.1))
+        if a.get("inhibits"):
+            sh.append(("line", ex - uy * 6, ey + ux * 6, ex + uy * 6, ey - ux * 6, 2))
+        else:
+            sh.append(("poly", [(ex, ey), (ex - ux * 7 - uy * 3.5, ey - uy * 7 + ux * 3.5), (ex - ux * 7 + uy * 3.5, ey - uy * 7 - ux * 3.5), (ex, ey)], 0.5, "#111"))
+        if a.get("name"):
+            flat = abs(ux) > 0.5
+            sh.append(("text", (sx + ex) / 2 + (0 if flat else 5), (sy + ey) / 2 + (-5 if flat else 3), a["name"], "middle" if flat else "start", 8))
+    return 20 + w + max(n["col"] for n in nodes) * dx, 48 + max(n["row"] for n in nodes) * dy, sh
+
+
+def _pyramid(f):
+    lv = f["levels"]
+    top = max(float(l["value"]) for l in lv)
+    sh = []
+    for i, l in enumerate(lv):
+        w, y = max(4, 200 * float(l["value"]) / top), 10 + 28 * (len(lv) - 1 - i)
+        sh += [("rect", 110 - w / 2, y, w, 26, "#fff"), ("text", 222, y + 17, f"{l['name']} ({l['value']:g})", "start", 9)]
+    return 370, 20 + 28 * len(lv), sh
+
+
+def _cladogram(f):
+    sh, leaf = [], [0]
+    deep = lambda t: 0 if isinstance(t, str) else 1 + max(map(deep, t))
+    total = deep(f["tree"])
+
+    def walk(t):
+        if isinstance(t, str):
+            leaf[0] += 1
+            y = leaf[0] * 24 - 8
+            sh.append(("text", 36 + 40 * total, y + 3, t, "start", 9))
+            return 30 + 40 * total, y
+        kids = [walk(k) for k in t]
+        x, ys = 30 + 40 * (total - deep(t)), [k[1] for k in kids]
+        sh.append(("line", x, min(ys), x, max(ys), 1.2))
+        sh.extend(("line", x, ky, kx, ky, 1.2) for kx, ky in kids)
+        return x, sum(ys) / len(ys)
+    x, y = walk(f["tree"])
+    sh.append(("line", x - 18, y, x, y, 1.2))
+    return 170 + 40 * total, leaf[0] * 24 + 10, sh
+
+
+def gametes(g):
+    out = [""]
+    for i in range(0, len(g), 2):
+        out = [o + a for o in out for a in dict.fromkeys(g[i:i + 2])]
+    return out
+
+
+def punnett(f):
+    a, b = f["parents"]
+    if len(a) != len(b) or len(a) % 2 or [c.lower() for c in a] != [c.lower() for c in b] or any(a[i].lower() != a[i + 1].lower() for i in range(0, len(a), 2)):
+        raise ValueError("write both parents like AaBb, same genes in the same order")
+    child = lambda x, y: "".join("".join(sorted(p)) for p in zip(x, y))
+    return {"kind": "table", "head": [f"{a} x {b}", *gametes(b)], "rows": [[x, *(child(x, y) for y in gametes(b))] for x in gametes(a)]}
+
+
+KINDS = {"gel": _gel, "tubes": _tubes, "flow": _flow, "pyramid": _pyramid, "cladogram": _cladogram, "graph": _graph, "bar": lambda f: _graph(f, bars=True), "pedigree": _pedigree, "plasmid": _plasmid}
 
 
 def _shapes(fig):
@@ -157,6 +267,7 @@ def _shapes(fig):
 
 
 def svg(fig):
+    fig = punnett(fig) if fig.get("kind") == "punnett" else fig
     if fig.get("kind") == "table":
         head = "".join(f"<th>{escape(str(c))}</th>" for c in fig.get("head", []))
         rows = "".join("<tr>" + "".join(f"<td>{escape(str(c))}</td>" for c in r) + "</tr>" for r in fig.get("rows", []))
@@ -185,6 +296,7 @@ def svg(fig):
 
 def tikz(fig, tex):
     """tex: the caller's LaTeX escaper."""
+    fig = punnett(fig) if fig.get("kind") == "punnett" else fig
     if fig.get("kind") == "table":
         n = len(fig.get("head", [])) or len((fig.get("rows") or [[]])[0])
         o = [r"\par\smallskip\begin{center}\begin{tabular}{|" + "c|" * n + r"}\hline"]
@@ -219,6 +331,11 @@ def tikz(fig, tex):
 def check(fig):
     """Return a problem string or ''."""
     k = fig.get("kind")
+    if k == "punnett":
+        try:
+            fig, k = punnett(fig), "table"
+        except Exception as e:  # noqa: BLE001
+            return f"figure data broken: {e}"
     if k not in list(KINDS) + ["table"]:
         return f"unknown figure kind {k!r}"
     try:
@@ -228,6 +345,15 @@ def check(fig):
                 for p in (m.get("parents") or []) + ([m["spouse"]] if m.get("spouse") else []):
                     if p not in ids:
                         return f"pedigree member {m['id']} points to missing {p}"
+        if k == "flow":
+            ids = {n["id"] for n in fig["nodes"]}
+            lost = [e for a in fig["arrows"] for e in (a["from"], a["to"]) if e not in ids]
+            if lost:
+                return f"flow arrow points to missing {lost[0]}"
+            if len({(n["col"], n["row"]) for n in fig["nodes"]}) < len(ids):
+                return "two flow boxes share one place"
+        if k == "tubes" and any(not 0 <= float(b["at"]) <= 1 for t in fig["tubes"] for b in t["bands"]):
+            return "tube band position must be from 0 to 1"
         if k == "table" and fig.get("head"):
             if any(len(r) != len(fig["head"]) for r in fig.get("rows", [])):
                 return "table row length differs from header"

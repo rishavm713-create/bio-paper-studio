@@ -33,7 +33,8 @@ def reply_for(prompt):
         with open(m.group(1), encoding="utf-8") as f:
             c = json.load(f)
         return m.group(2), json.dumps([{"id": x["id"], "verdict": "false" if "false alarm" in x["claim"]["problem"] else "real",
-                                        "right": "B", "why": "Judged", "fix": "Change the key to B", "source": "NCERT XI Ch 8"} for x in c])
+                                        "right": "B", "why": "Judged", "fix": "Change the key to B", "severity": "critical", "topic": "aerobic respiration",
+                                        "latex": "(B) Mitochondria", "source": "not in NCERT: Campbell, ch 10", "url": "https://example.org/cell"} for x in c])
     m = re.search(r"Save only a JSON object to (.+?\.json), question number", prompt)
     if m:
         return m.group(1), '{"1": "B"}'
@@ -42,7 +43,7 @@ def reply_for(prompt):
         return m.group(1), json.dumps([{"q": "1", "type": "key", "problem": "wrong key", "fix": "B", "source": "NCERT",
                                         "right": "B", "sure": True},
                                        {"q": "1", "type": "fact", "problem": "false alarm here", "fix": "none", "sure": True},
-                                       {"q": "2", "type": "ok", "source": "NCERT XI Ch 10"}, {"q": "3", "type": "ok", "source": "not in NCERT"},
+                                       {"q": "2", "type": "ok", "source": "NCERT XI Ch 10"}, {"q": "3", "type": "ok", "source": "not in NCERT: Griffiths", "url": "https://example.org/x y"},
                                        {"q": "1", "type": "spelling", "problem": "tiny spelling point", "fix": "x", "sure": True}])
     m = re.search(r"((?:[A-Za-z]:\\|/)[^\n\"]*?paper\.json)", prompt)
     if m:
@@ -70,7 +71,8 @@ class Fake(BaseHTTPRequestHandler):
                 if c.get("type") == "tool_result":
                     results.append(c)
         job = reply_for("\n".join(texts))
-        CALLS.append({"path": job and job[0], "results": results, "text": "\n".join(texts)})
+        CALLS.append({"path": job and job[0], "results": results, "text": "\n".join(texts),
+                      "tools": [t.get("name") for t in body.get("tools") or []]})
         if job and not results and body.get("tools"):
             block = {"type": "tool_use", "id": "toolu_1", "name": "Write", "input": {}}
             delta = {"type": "input_json_delta", "partial_json": json.dumps({"file_path": job[0], "content": job[1]})}
@@ -179,15 +181,46 @@ report = max((os.path.join(app.OUT, n) for n in os.listdir(app.OUT) if n.startsw
 with open(report, encoding="utf-8") as f:
     text = f.read()
 print(text[:900])
-assert "Confirmed" in text, "the wrong key was not reported"
+assert "| 1 | Critical |" in text and "1 Critical, 0 Serious, 0 Moderate" in text, "the wrong key was not reported"
+assert "Not in NCERT. Campbell, ch 10 [Open page](https://example.org/cell)" in text, "the outside source is missing"
+assert "```latex\n% Q1\n(B) Mitochondria\n```" in text, "no LaTeX lines"
+assert "example.org/x" not in text, "a broken web address got through"
 assert MARK in text, "the instructions are not in the report"
 assert "| B | A ✗ |" in text and "Change the key to B" in text, text
 # with the NCERT text installed, a claim that quotes no line from it must not pass as proof
 has_ncert = any(f.endswith(".md") for f in os.listdir(os.path.join(app.REFS, "ncert"))) if os.path.isdir(os.path.join(app.REFS, "ncert")) else False
-assert ("check missing, look at these yourself:** Q2" if has_ncert else "Q2 (NCERT XI Ch 10)") in text and "does not cover it:** Q3" in text, text
+assert ("check missing, look at these yourself:** Q2" if has_ncert else "Q2 (NCERT XI Ch 10)") in text and "outside NCERT:** Q3 (Griffiths)" in text, text
 assert "found fine" in text and text.count("false alarm") == 0 and "tiny spelling" not in text, "false alarms or small points were reported"
 seen = [c["text"] for c in CALLS if MARK in c["text"]]
 assert seen and all("Save only a JSON list" in t for t in seen), "instructions must reach the proofreaders, and never the blind solver"
+
+# paper, Word solutions and Excel key as separate files
+x = io.BytesIO()
+with zipfile.ZipFile(x, "w") as z:
+    ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    z.writestr("xl/sharedStrings.xml", f"<sst {ns}><si><t>Question</t></si><si><t>Key</t></si><si><t>C</t></si></sst>")
+    z.writestr("xl/worksheets/sheet1.xml", f'<worksheet {ns}><sheetData><row><c t="s"><v>0</v></c><c t="s"><v>1</v></c></row>'
+               '<row><c><v>1</v></c><c t="s"><v>2</v></c></row><row><c><v>2</v></c><c t="inlineStr"><is><t>A</t></is></c></row></sheetData></worksheet>')
+assert "Question | Key\n1 | C\n2 | A" in app.xlsx_text(x.getvalue())
+for bad in (b"not a zip", b.getvalue()):
+    try:
+        app.xlsx_text(bad)
+        sys.exit("FAIL a broken Excel file was accepted")
+    except ValueError:
+        pass
+f64 = lambda raw: "data:x;base64," + base64.b64encode(raw).decode()
+before = len(CALLS)
+run("/api/proofread", {"filename": "paper.docx", "filedata": f64(b.getvalue()), "morefiles": [
+    {"filename": "solutions.docx", "filedata": f64(b.getvalue())}, {"filename": "key.xlsx", "filedata": f64(x.getvalue())}]})
+assert any("Match them by question number" in c["text"] and "key.xlsx.txt" in c["text"] and "solutions.docx.txt" in c["text"] for c in CALLS[before:]), "the other files did not reach the reader"
+# searching the web is for checking a paper only, and nobody gets to run commands or open pages
+for c in CALLS:
+    checks = "lists errors that other" in c["text"] or "holds some questions copied" in c["text"]
+    if c["tools"]:
+        assert ("WebSearch" in c["tools"]) == checks, (c["tools"], c["text"][:200])
+        assert not {"Bash", "WebFetch", "PowerShell"} & set(c["tools"]), c["tools"]
+assert any("WebSearch" in c["tools"] for c in CALLS), "the checkers cannot search the web"
+assert app.videos_for({}, [{"q": "1", "severity": "critical", "topic": "x"}]) == []
 
 # a video solution is checked too (its speech and pictures are tested apart), and a video that cannot be read does not stop the report
 def watched(src, out):
@@ -299,5 +332,11 @@ assert offer("99.0", release("99.0", broken=True)) == "" and up.version(copy) ==
 assert offer("0.1", release("0.1")) == "" and up.version(copy) == now, "went back to an older version"
 assert offer("99.0", release("99.0")) == "99.0" and up.version(copy) == "99.0" and read("render.py").endswith(b"# new")
 assert read("references", "ncert", "mine.md") == b"my chapter", "the user's chapter was replaced"
+again = release("99.0")
+assert offer("99.0", again) in ("", "99.0") and offer("99.0", again) == "", "the same build was installed twice"
+z2 = io.BytesIO(again)
+with zipfile.ZipFile(z2, "a") as z:
+    z.comment = b"a later fix of the same version"
+assert offer("99.0", z2.getvalue()) == "99.0" and offer("99.0", z2.getvalue()) == "", "a fix with the same number did not arrive"
 print("update test ok")
 print("ALL PASSED")

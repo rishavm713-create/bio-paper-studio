@@ -1,8 +1,8 @@
 {
- "version": 18,
+ "version": 19,
  "files": {
-  "SKILL.md": "97fe116e2fc545defeeab3fe65aca2748627784a33d8c0dc1f0a9e7e1d15b0a7",
-  "lessons.md": "3069c774970be9a023bf6de9802652a950702a3d0ceebf7ca3389a9cacf3d352",
+  "SKILL.md": "2364a74107d4b909da37af8ea95305e4b224c81c1a008c16f4b368d58f4d23b4",
+  "lessons.md": "02c814663c4fcd2a3b20d1cf70ed41a073d25b055e1c9aab4f982bfc848a58e7",
   "place.py": "3f8d3616def5c46d7632b16f4370af0ab0bd0ac4274ce782ca850d99b0ea438b",
   "ncert-pages.json": "3a7975d2438251ff761b9c9cc0f61bbf4d9212121692680e2c6f23602f54934f",
   "update.py": "14872e618d5073d7141b7e3b95b41f84639e50b012db954542ecb502e4a70732",

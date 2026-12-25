@@ -94,6 +94,12 @@ TEX_MAP = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r
            "·": r"$\cdot$", "‘": "`", "’": "'", "“": "``", "”": "''", "²": r"$^2$", "³": r"$^3$", "₂": r"$_2$"}
 
 
+TEX_MAP.update({"′": r"$'$", "″": r"$''$"})
+SUP, SUB = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", "₀₁₂₃₄₅₆₇₈₉₊₋"
+TEX_MAP.update({c: f"$^{{{d}}}$" for c, d in zip(SUP, "0123456789+-") if c not in TEX_MAP})
+TEX_MAP.update({c: f"$_{{{d}}}$" for c, d in zip(SUB, "0123456789+-") if c not in TEX_MAP})
+
+
 def tex(s):
     s = "".join(TEX_MAP.get(c, c) for c in str(s))
     return s.replace("\n", r"\\ ")
@@ -236,4 +242,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a Windows window cannot print every symbol
     main()

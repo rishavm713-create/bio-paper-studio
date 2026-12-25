@@ -9,7 +9,8 @@ import hashlib, io, json, os, re, shutil, socket, subprocess, tempfile, time, ur
 REPO = "rishavm713-create/bio-paper-studio"
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_ZIP = 50_000_000
-NEEDED = ("SKILL.md", "VERSION", "render.py", "figures.py", "app/server.py", "app/cli.py", "app/update.py", "app/learn.py", "app/video.py", "app/place.py", "app/ncert-pages.json", "app/index.html")
+NEEDED = ("SKILL.md", "VERSION", "render.py", "figures.py", "app/server.py", "app/cli.py", "app/update.py", "app/learn.py", "app/video.py", "app/place.py", "app/ncert-pages.json", "app/index.html",
+          "sme_tools.py", "find_video.py", "lessons.md", "sme-jobs.md", "question-craft.md")
 # files of older versions that must go when a newer one is installed
 REMOVED = ("references/exams/neet-chemistry.json", "references/profiles/neet-chemistry.md", "references/subjects/chemistry/subject.json")
 
@@ -139,13 +140,17 @@ def update(skill=SKILL, daily=False):
         with open(stamp, "w") as f:
             f.write(have)
         new, url, sha = latest()
-        if number(new) <= number(have):
+        mark = os.path.join(skill, ".release")  # which build of this version is installed: a fix can keep the same number
+        built = open(mark, encoding="utf-8").read().strip() if os.path.isfile(mark) else ""
+        if number(new) < number(have) or (number(new) == number(have) and (not sha or sha == built)):
             return ""
         print(f"Updating Bio Paper Studio {have} to {new} ...", flush=True)
         data = get(url, 30, MAX_ZIP)
         if sha and hashlib.sha256(data).hexdigest() != sha:
             raise ValueError("the download was damaged")
         install(files_in(data, new), skill)
+        with open(mark, "w", encoding="utf-8") as f:
+            f.write(sha or "")
         print(f"Updated to {new}.", flush=True)
         return new
     except Exception as e:  # noqa: BLE001 - offline or a bad download: keep working with what is installed

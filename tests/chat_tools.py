@@ -5,6 +5,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W = os.path.join(tempfile.mkdtemp(), "Test Teacher")
 S = os.path.join(W, "paper-studio")
 shutil.copytree(os.path.join(ROOT, "chat"), S)
+for n in ("render.py", "figures.py", "sme_tools.py", "find_video.py", "lessons.md", "sme-jobs.md", "question-craft.md"):
+    with open(os.path.join(S, n), "rb") as one, open(os.path.join(ROOT, "skill", "bio-paper", n), "rb") as two:
+        assert one.read() == two.read(), f"{n} differs between the chat version and the app"
 ENV = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
 
 
