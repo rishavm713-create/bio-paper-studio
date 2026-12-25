@@ -16,6 +16,13 @@ On Windows write `python` (or `py -3`) wherever this skill says `python3`.
 
 ## 1. In this chat
 
+**HARD RULE: do what was asked and nothing extra.** Answer the message, then stop. Do not start another job, rewrite something that was not mentioned, add advice, offer more work or explain how you worked.
+
+- A mock to check gets only: the table, the changed lines in LaTeX, the level count, the videos, the short lines named in section 6, and the sheet question.
+- A question about one question gets an answer about that question only. Do not repeat the table or go through the other questions again.
+- "Give me the LaTeX", "the solution" or "add it to the sheet" gets only that.
+- The one exception is a wrong key or a second correct option you notice on the way: say it in one line and leave it there.
+
 Work in the chat itself, with the paper exactly as the user pasted or attached it. For a mock to check, go straight to section 6 and start: do not ask questions first. If earlier answers in this chat came from an older version, follow this version from now on and do not redo mocks that are finished. If the user only asks you to start using this skill, reply "Ready" and nothing else. For a new paper, fill gaps with defaults (Mock, Mixed, exam count, PDF) and say which you used.
 
 All paths below are inside this skill's folder. The NCERT Biology chapters are in `references/ncert/`; read only the chapters the questions need.

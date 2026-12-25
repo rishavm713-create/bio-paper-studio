@@ -11,7 +11,7 @@
   python3 sme_tools.py results answers.csv                            find suspicious questions from student answers
   python3 sme_tools.py scan file.pdf                                  text of a scan or messy PDF (large download the first time)
 """
-import csv, hashlib, io, itertools, json, os, platform, re, shutil, subprocess, sys, tarfile, urllib.parse, urllib.request, zipfile, zlib
+import csv, hashlib, importlib, io, itertools, json, os, platform, re, shutil, subprocess, sys, tarfile, urllib.parse, urllib.request, zipfile, zlib
 
 HOME = os.path.expanduser("~/.cache/paper-studio")
 PKG = os.path.join(HOME, "packages")
@@ -20,6 +20,7 @@ STOP = set("which of the following is are was were a an and or in on to for with
 
 
 def need(module, package, timeout=120):
+    os.makedirs(PKG, exist_ok=True)  # Python forgets a folder that was not there when it first looked
     if PKG not in sys.path:
         sys.path.insert(0, PKG)
     try:
@@ -27,6 +28,7 @@ def need(module, package, timeout=120):
     except ImportError:
         try:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", PKG, package], capture_output=True, timeout=timeout)
+            importlib.invalidate_caches()
             return __import__(module)
         except (ImportError, subprocess.TimeoutExpired):
             return None
