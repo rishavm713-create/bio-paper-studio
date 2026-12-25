@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/hero.svg" width="1000" alt="An exam question corrected in red pen. The word meiosis I becomes meiosis II, so the key A stays. The margin says: Critical. As printed, B is correct."></p>
+<p align="center"><picture><source media="(max-width: 700px)" srcset="docs/hero-phone.svg"><img src="docs/hero.svg" width="1000" alt="An exam question corrected in red pen. The word meiosis I becomes meiosis II, so the key A stays. The margin says: Critical. As printed, B is correct."></picture></p>
 
 <h1 align="center">Bio Paper Studio</h1>
 
@@ -33,45 +33,54 @@ Prefer an app on your own computer? [Install the desktop app](docs/APP.md#instal
 
 ## What a finding looks like
 
-This is the report for the question in the picture above:
+This is the report for the question in the picture:
 
-| Severity | Error | Reason (NCERT) | Smallest change | Where |
-|---|---|---|---|---|
-| **Critical** | The key is wrong. B is correct. | In anaphase I the homologues separate but sister chromatids stay together. Each cell gets 10 chromosomes, still with two chromatids each: half of 40 pg is 20 pg. | "meiosis I" → "meiosis II", and key A becomes right. Or change the key to B. | XI Ch 10, section 10.4, [PDF page 8](https://ncert.nic.in/textbook/pdf/kebo110.pdf#page=8) |
-
-One word changes. The options and the key stay as they are.
+> **Q7 · Critical.** The key is wrong: B is correct.
+>
+> **Why:** in anaphase I the homologues separate, but sister chromatids stay together. Half of 40 pg is 20 pg.
+>
+> **Smallest change:** "meiosis I" → "meiosis II", and key A becomes right. Or change the key to B.
+>
+> **Source:** NCERT XI Ch 10, section 10.4, [PDF page 8](https://ncert.nic.in/textbook/pdf/kebo110.pdf#page=8)
 
 <sub>The question was written for this page.</sub>
 
 ## What you can ask
 
-| | Make papers and solutions | Proofread |
-|---|---|---|
-| **You say** | "Make an IAT mock, 15 questions, mixed" | Paste the paper with its key, or attach the PDF, the Word solutions and the Excel key |
-| **It does** | Plans the chapters, writes from NCERT, solves every question again without the key, rewrites the weak ones, writes the solutions | Matches the files by question number, solves every question, proves it from NCERT or the source it comes from, compares the key, defends your question first, ranks what is left |
-| **You get** | PDF, LaTeX and a student copy without answers | One table with proof and the smallest fix, and the changed lines in LaTeX |
-| **You do** | Read it once and approve | Accept or reject each change |
+**Make a paper**<br>
+"Make an IAT mock, 15 questions, mixed." You get a PDF, LaTeX, and a student copy without answers.
 
-**And the rest of the day's work:**
+**Proofread one**<br>
+Paste the paper with its key, or attach the PDF, the Word solutions and the Excel key together. You get one table: the real errors, the proof and the smallest fix.
 
-| Say | You get |
-|---|---|
-| "Make this question trickier" | Two versions, one with new options and one with a new situation, and the trap in each |
-| "Write the solutions" | One clear paragraph per question in LaTeX, with why each other option is wrong, and a warning where the key looks wrong |
-| "Answer this doubt" | A short reply you can send to the student |
-| "A student challenges Q12" | The decision with proof, and a polite reply |
-| "Check my LaTeX" | The file is really compiled, and the errors are found by line |
-| "Draw the gel" (or pedigree, feedback loop, cladogram, CsCl bands, Punnett square) | A black-and-white exam figure drawn from data |
-| "Questions from this chapter" (attach your own material) | Questions with the page each one came from |
-| "Any repeats in these mocks?" | Similar questions across papers |
-| "Tag these for the question bank" | Chapter, topic, concept, difficulty and source, in a sheet |
-| "Notes and flashcards for this chapter" | Notes in Word or PDF, and an Anki file |
-| "Today's update" | A short progress note, only from work done in the chat |
-| "Which questions look wrong in these results?" | Questions that strong students get wrong, checked again with NCERT |
+**Make a question trickier**<br>
+Two versions, one with new options and one with a new situation, and the trap in each.
 
-<p align="center"><img src="docs/figures.svg" width="900" alt="Six figures drawn by the program: a gel, CsCl bands, a pedigree, hormone feedback, a cladogram and a plasmid map"></p>
+**Write solutions**<br>
+One clear paragraph per question in LaTeX, with why each other option is wrong.
 
-Every figure is drawn from data, so the figure and the key agree. It does not draw anatomy. For a heart or a nephron it names the NCERT figure to use, because a pretty but wrong diagram is worse than none.
+**Answer a doubt or a key challenge**<br>
+The decision with proof, and a polite reply ready to send.
+
+**Check LaTeX**<br>
+The file is really compiled, and the errors are found by line.
+
+**Draw a figure**<br>
+Gels, pedigrees, feedback loops, cladograms, CsCl bands and plasmid maps, drawn from data.
+
+<details><summary><b>More: question bank, notes, flashcards, results</b></summary><br>
+
+- **Questions from your own chapter**, with the page each one came from
+- **Repeats** across several mocks
+- **Tags for the question bank:** chapter, topic, concept, difficulty and source, in a sheet
+- **Notes and flashcards:** Word or PDF, and an Anki file
+- **Student results:** the questions strong students get wrong, checked again
+- **Today's update:** a short progress note, only from work done in the chat
+</details>
+
+<p align="center"><picture><source media="(max-width: 700px)" srcset="docs/figures-phone.svg"><img src="docs/figures.svg" width="900" alt="Six figures drawn by the program: a gel, CsCl bands, a pedigree, hormone feedback, a cladogram and a plasmid map"></picture></p>
+
+It does not draw anatomy. For a heart or a nephron it names the NCERT figure to use.
 
 ## Make a paper
 
@@ -81,9 +90,7 @@ Ask for a paper in one line:
 
 You get a print-ready PDF with the questions, the answer key and a short solution for each one:
 
-| Questions | Answer key and solutions |
-|---|---|
-| <img src="docs/sample-1.png" alt="Page 1 of a NEET DPP on Cell Cycle, with five questions"> | <img src="docs/sample-2.png" alt="Page 2, with the answer key and solutions citing NCERT chapters"> |
+<p align="center"><img src="docs/sample-1.png" width="420" alt="Page 1 of a NEET DPP on Cell Cycle, with five questions"> <img src="docs/sample-2.png" width="420" alt="Page 2, with the answer key and solutions citing NCERT chapters"></p>
 
 ## How it thinks
 
@@ -95,33 +102,18 @@ A checker that lists every quibble wastes an expert's evening. This one works ou
 
 **It ranks what is left.**
 
-| Level | Meaning | What you do |
-|---|---|---|
-| **Critical** | The key is wrong, or no option is correct | Fix it |
-| **Serious** | A well-prepared student can defend a second option | Usually fix it |
-| **Moderate** | The key is right, but there is a valid challenge few students would raise | Your call |
-| Edge case | Wrong only under an unusual reading | Named in one line, kept out of the table |
+- **Critical:** the key is wrong, or no option is correct
+- **Serious:** a well-prepared student can defend a second option
+- **Moderate:** the key is right, but there is a valid challenge few students would raise
+- **Edge case:** wrong only under an unusual reading, so it stays out of the table
 
 **It thinks like the student in the exam hall.** An IAT question is judged with NCERT and IAT-level reasoning. A graduate-level exception is not an error, and a hypothetical organism is allowed to be hypothetical.
-
-**It reads the small words.** Directly, in the long run, most likely, only, NOT: each one changes which option is right, so they are settled before the options are judged.
 
 **NCERT is the first source, not the only one.** When a question comes from somewhere else, it works out the method, looks for the past paper, textbook or study behind it, solves it that way and names the source. If it can't settle one, it writes "Needs your eye".
 
 **It respects work already done.** Solutions are typeset and videos are recorded, so it looks for the smallest word swap that keeps your key, and gives the changed lines in LaTeX.
 
 **It shows its source.** Class, chapter, section and page, with a link that opens that page. A small program looks up the quoted line in the NCERT text, which helps catch invented references. For a question from elsewhere it gives the book, past paper or page instead.
-
-```mermaid
-flowchart LR
-    A[Your question] --> B[Work out the method<br>and the answer]
-    B --> C[Prove it: NCERT, or the<br>source it comes from]
-    C --> D[Compare with your key]
-    D --> E{Can the question<br>be defended?}
-    E -- yes --> F[Left alone]
-    E -- no --> G[Rank it, prove it,<br>smallest fix]
-    G --> H((You decide))
-```
 
 **You have the last word on your paper, not on the science.** Disagree, and it solves the question again. If you are right, it withdraws the point and keeps the general rule. If NCERT says otherwise, it shows you the page instead of agreeing to be polite.
 
@@ -186,10 +178,3 @@ The code is under the [MIT License](LICENSE). NCERT chapters and past papers bel
 <p align="center">Bio Paper Studio is one of the <a href="https://rishavm713-create.github.io/sutra-intelligence-site/">Sutra Intelligence</a> products · Created by <a href="https://github.com/rishavm713-create">Rishav Mishra</a> · <a href="https://rishavm713-create.github.io/">Portfolio</a></p>
 
 <p align="center"><a href="https://rishavm713-create.github.io/sutra-intelligence-site/">Sutra Intelligence</a> · <a href="https://github.com/rishavm713-create/file-sutra">FileSutra</a> · <a href="https://editsutra.github.io/">EditSutra</a> · <a href="https://github.com/rishavm713-create/token-zombie">Token Zombie</a> · <a href="https://github.com/rishavm713-create/clientsutra">ClientSutra</a> · <a href="https://github.com/rishavm713-create/jobsutra">JobSutra</a> · <a href="https://github.com/rishavm713-create/websutra">WebSutra</a></p>
-
-## Star history
-
-<a href="https://star-history.com/#rishavm713-create/bio-paper-studio&Date"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=rishavm713-create/bio-paper-studio&type=Date&theme=dark">
-<img alt="Star history chart for rishavm713-create/bio-paper-studio" src="https://api.star-history.com/svg?repos=rishavm713-create/bio-paper-studio&type=Date" width="600">
-</picture></a>
