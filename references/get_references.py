@@ -3,6 +3,7 @@ onto your own computer, for your own study use. The files belong to their owners
 
     python get_references.py            # into the folder this script is in
     python get_references.py <folder>   # somewhere else
+    python get_references.py --ncert    # only the NCERT chapters
 
 Each source in sources.json is saved as .pdf; if `pypdf` is installed, the text is also saved as .md
 (the app reads either). Files you already have are skipped, so you can re-run it any time.
@@ -10,7 +11,8 @@ Each source in sources.json is saved as .pdf; if `pypdf` is installed, the text 
 import json, os, subprocess, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEST = sys.argv[1] if len(sys.argv) > 1 else HERE
+ONLY_NCERT = "--ncert" in sys.argv
+DEST = next((a for a in sys.argv[1:] if not a.startswith("--")), HERE)
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
 
 try:
@@ -48,7 +50,7 @@ def to_text(pdf, md, url):
     if not PdfReader:
         return False
     try:
-        text = "\n\n".join((p.extract_text() or "") for p in PdfReader(pdf).pages)
+        text = "\n\f\n".join((p.extract_text() or "") for p in PdfReader(pdf).pages)
     except Exception:  # noqa: BLE001 - a broken PDF just stays a PDF
         return False
     if len(text.strip()) < 500:  # scanned paper: keep the PDF, Claude reads it directly
@@ -61,6 +63,8 @@ def to_text(pdf, md, url):
 def main():
     with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as f:
         sources = json.load(f)
+    if ONLY_NCERT:
+        sources = {k: v for k, v in sources.items() if k.startswith("ncert/")}
     ok, failed = 0, []
     for rel, url in sorted(sources.items()):
         md = os.path.join(DEST, rel)

@@ -7,6 +7,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 skill = os.path.abspath(sys.argv[1])
 CALLS = []
+os.environ["BIO_NO_DOWNLOAD"] = "1"
 
 
 def reply_for(prompt):
@@ -201,6 +202,16 @@ j = json.loads(call("/api/proofread", {"text": "1. Q", "video": "missing.mp4"}))
 while json.loads(call(f"/api/job/{j}"))["status"] == "running":
     time.sleep(1)
 assert "The video was not checked" in json.loads(call(f"/api/job/{j}"))["result"]
+
+# a quoted NCERT line is found with its page, and an invented one is not
+import tempfile
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(os.path.join(d, "ncert"))
+    with open(os.path.join(d, "ncert", "c11-ch08-cell.md"), "w", encoding="utf-8") as f:
+        f.write("8.1 WHAT IS A CELL\nCells are units.\n\f\n8.2 MITOCHONDRIA\nThis organelle is the site of aerobic\nrespiration in the cell.\n")
+    spot = app.place.find(d, "NCERT XI Ch 8", "is the site of aerobic respiration")
+    assert spot and spot["url"].endswith("kebo108.pdf#page=2") and "section 8.2" in spot["where"], spot
+    assert app.place.find(d, "NCERT XI Ch 8", "chlorophyll boils at midnight on Tuesdays") is None
 
 # the background skill's command line: same engine, then a detached start and wait
 sys.modules["server"] = app

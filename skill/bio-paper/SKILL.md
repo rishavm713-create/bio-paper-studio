@@ -153,9 +153,15 @@ Read each question the way the exam means it:
 
 Keep changes minimal. Delete or replace a word before rewriting a sentence, and keep the keyed answer and what the question tests, because solutions and videos usually exist already. Check that the changed question has exactly one correct answer.
 
-Reply with one clean table and nothing else but the lines below it: Q | Error | Why | Smallest change | Correct answer | Your key (✓ or ✗) | Source. Then one line with the questions that have no major error, one with anything not checked, and at most two "your decision" points if something is truly arguable.
+Reply with one clean table and nothing else but the lines below it: Q | Error | Reason (NCERT) | Smallest change | Correct answer | Your key (✓ or ✗) | Where in NCERT. Then one line with the questions that have no major error, one with anything not checked, and at most two "your decision" points if something is truly arguable.
 
 Unless the user asks for a full check, report only wrong keys, several or no correct options, and wrong concepts. Leave out spelling, wording, format, chapter tags, repeats and balance unless the slip changes the answer. Do not list optional improvements.
+
+"Reason (NCERT)" says in one or two short, plain sentences, in your own words, what NCERT teaches and how that settles it, so the user never has to look it up. For "Where in NCERT", run `python3 ~/.claude/skills/paper-studio/app/cli.py ncert --source "NCERT XI Ch 14" --line "6 to 14 words copied from the chapter"` and give the page, section and link it prints.
+
+If `references/ncert/` has no chapters (this happens in cloud chats), run `references/get_references.py --ncert` first, then check. Only if that fails, say in one line that NCERT could not be checked.
+
+When the user asks for the proof or the NCERT paragraph, begin with the answer: class, chapter, section and page, then what the paragraph says in two or three plain sentences, one short key line, how it settles the question, and the link that opens the full paragraph on its page. Do not open with a disclaimer or with what you cannot do. If a step is your own inference and not in NCERT, say so in a few words.
 
 Settle the list before replying and keep to it. If the user asks for another layout, change the layout, not the findings. Change a finding only for a new fact (a key, a figure, a source), and say which one changed and why.
 

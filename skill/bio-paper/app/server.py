@@ -13,7 +13,9 @@ from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import learn  # noqa: E402
+import glob  # noqa: E402
 import video  # noqa: E402
+import place  # noqa: E402
 import update as updater  # noqa: E402
 
 PORT = 8765
@@ -740,6 +742,25 @@ MAJOR = ("Report ONLY major errors: a wrong key, two or more correct options, no
          "student would reach the keyed answer without being misled, leave it out. An empty list is a good result.\n" + SMALLEST)
 
 
+PROOF = ('"source" is the class and chapter, like "NCERT XI Ch 14". "line" is 6 to 14 words in a row copied exactly from that NCERT text, the ones '
+         'that settle the point (the program looks them up to give the page, so never invent or change them). "ncert" says in one or two short, '
+         'plain sentences of your own what NCERT teaches there and how that settles the question. If NCERT does not cover the point, write '
+         '"not in NCERT" as the source, leave "line" empty and give the standard reason in "ncert".\n')
+
+
+def ensure_ncert(job):
+    """The NCERT text is needed for every check. Fetch it from the official site when this computer (or cloud chat) does not have it."""
+    have = lambda: bool(glob.glob(os.path.join(REFS, "ncert", "*.md")) or glob.glob(os.path.join(REFS, "ncert", "*.pdf")))
+    get = os.path.join(REFS, "get_references.py")
+    if not have() and os.path.isfile(get) and not os.environ.get("BIO_NO_DOWNLOAD"):
+        job["stage"] = "Downloading the NCERT chapters (first time only)"
+        try:
+            subprocess.run([sys.executable, get, "--ncert"], timeout=420, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    return have()
+
+
 def judge(job, rows, qs):
     """A stronger, sceptical reader decides which reported errors are real. Returns (rows to report, rows cleared) or None."""
     big = [r for r in rows if r.get("type") in ("key", "fact", "video")]
@@ -761,9 +782,9 @@ def judge(job, rows, qs):
                       '"real": the claim holds, and you can point to the NCERT line or a standard fact that proves it. '
                       '"false": the paper is right, or the point does not change the answer or mislead a student. '
                       '"arguable": good sources differ, or it depends on how the question is read.\n'
-                      + FAIR + SMALLEST +
+                      + FAIR + SMALLEST + PROOF +
                       f'Save only a JSON list to {out}, one entry for every id: [{{"id": 0, "verdict": "real|false|arguable", "right": "B", '
-                      '"why": "one short sentence", "fix": "the smallest change, with the exact words", "source": "NCERT XI Ch 8, Mitochondria"}]. Reply with one line.')
+                      '"why": "one short sentence", "fix": "the smallest change, with the exact words", "source": "NCERT XI Ch 8", "line": "...", "ncert": "..."}]. Reply with one line.')
             run_claude(job, prompt, s, "judge", model)
             try:
                 said = {int(v["id"]): v for v in read_json(out) if v.get("verdict") in ("real", "false", "arguable")}
@@ -785,7 +806,9 @@ def judge(job, rows, qs):
         else:
             r["status"], r["note"] = ("Confirmed", "") if v["verdict"] == "real" else ("Check", "arguable")
             r["why"], r["fix"] = v.get("why") or "", v.get("fix") or r.get("fix")
-            r["source"] = v.get("source") or r.get("source")
+            if v.get("source"):
+                r["source"], r["line"] = v["source"], v.get("line") or ""
+            r["ncert"] = v.get("ncert") or r.get("ncert")
             if r.get("type") == "key" and v.get("right"):
                 r["right"] = v["right"]
         keep.append(r)
@@ -801,7 +824,7 @@ def video_prompt(folder, ppath, out):
             "Report a question only when the video's answer is wrong, its explanation teaches a wrong concept, or it disagrees with the key. "
             "Never report accent, slips of the tongue, transcript mistakes or style.\n"
             f'Save only a JSON list to {out}: [{{"q": "7", "type": "video", "problem": "At 12:40 the video says C, but ...", "fix": "...", '
-            '"source": "NCERT XI Ch 8", "right": "B", "sure": true}]. Save [] if the video is fine. Reply with one line.')
+            '"source": "NCERT XI Ch 8", "line": "...", "ncert": "...", "right": "B", "sure": true}]. ' + PROOF + 'Save [] if the video is fine. Reply with one line.')
 
 
 def major_only(d):
@@ -821,9 +844,9 @@ def chunk_prompt(src, cpath, out, allq, notes="", major=False):
             "If a spelling or italics problem might be a copying slip, confirm it in the original before reporting.\n"
             f"The other questions in the paper (to catch repeats): {allq[:6000]}\n\n{her_instructions(notes)}{MAJOR if major else ''}"
             f'Save only a JSON list to {out}: [{{"q": "12", "type": "key|fact|spelling|language|format|repeat", '
-            '"problem": "...", "fix": "...", "source": "NCERT XI Ch 8", "right": "C", "sure": true}]. '
-            '"right" only for key problems (the correct answer). "sure": false when you are not certain. '
-            "For every question with no problem add {\"q\": \"13\", \"type\": \"ok\", \"source\": \"NCERT XII Ch 5, Meselson and Stahl\"}: the place "
+            '"problem": "...", "fix": "...", "source": "NCERT XI Ch 8", "line": "...", "ncert": "...", "right": "C", "sure": true}]. '
+            + PROOF + '"right" only for key problems (the correct answer). "sure": false when you are not certain. '
+            "For every question with no problem add {\"q\": \"13\", \"type\": \"ok\", \"source\": \"NCERT XII Ch 5\", \"line\": \"...\"}: the place "
             "in NCERT that supports the key, or \"not in NCERT\" when you relied on other knowledge. Every question must appear. Reply with one line.")
 
 
@@ -838,6 +861,7 @@ def proofread(jid, d):
     path = d.get("path")
     text = "" if path else d["text"][:60000]
     notes, major = d.get("notes") or "", major_only(d)
+    ncert = ensure_ncert(job)
     report = os.path.join(OUT, f"proofread-{time.strftime('%Y-%m-%d-%H%M%S')}.md")
 
     # 1. exact copy of her paper as JSON
@@ -946,7 +970,15 @@ def proofread(jid, d):
             rows += [r for r in found[i] if isinstance(r, dict)]
         else:
             missing.append(f"Q{c[0]['no']}-Q{c[-1]['no']}")
-    support = {str(r.get("q", "")).lstrip("Qq "): str(r.get("source") or "") for r in rows if r.get("type") == "ok"}
+    here = bool(glob.glob(os.path.join(REFS, "ncert", "*.md")))
+
+    def support_for(r):
+        src = str(r.get("source") or "")
+        if not here or "not in ncert" in src.lower():
+            return src
+        spot = place.find(REFS, src, str(r.get("line") or ""))
+        return f"[{spot['short']}]({spot['url']})" if spot else ""  # a line that is not in NCERT is no proof
+    support = {str(r.get("q", "")).lstrip("Qq "): support_for(r) for r in rows if r.get("type") == "ok"}
     rows = [r for r in rows if r.get("type") != "ok"]
     if isinstance(found.get("video"), list):
         rows += [dict(r, type="video") for r in found["video"] if isinstance(r, dict)]
@@ -988,13 +1020,20 @@ def proofread(jid, d):
           f"{len(qs)} questions read. Each was checked by a proofreader and solved again without the key. A "
           "final reader then tried to defend the paper on every reported error. **Confirmed** = the error is real. **Check** = arguable, "
           "your decision.", "",
-          "| Q no. | Verdict | Error | Why | Smallest change | Correct answer | Your key | Source |", "|---|---|---|---|---|---|---|---|"]
+          "| Q no. | Verdict | Error | Reason (NCERT) | Smallest change | Correct answer | Your key | Where in NCERT |", "|---|---|---|---|---|---|---|---|"]
     byno = {q["no"]: q for q in qs}
+
+    def where(r):
+        src = str(r.get("source") or "")
+        if "not in ncert" in src.lower():
+            return "Not in NCERT, standard biology"
+        spot = place.find(REFS, src, str(r.get("line") or ""))
+        return f"{cell(spot['where'])} [Open page]({spot['url']})" if spot else cell(src) + (" (line not found, please check)" if here else "")
     said = lambda r: r.get("right") or (byno.get(r["q"], {}).get("answer", "") if r["status"] == "Confirmed" else "")
     mark = lambda r: "" if not keys.get(r["q"]) or not said(r) else " ✓" if norm_ans(keys[r["q"]]) == norm_ans(said(r)) else " ✗"
     md += [f"| {cell(r['q'])} | {r['status']}{' (' + r['note'] + ')' if r.get('note') else ''} | "
-           f"{'Video: ' if r.get('type') == 'video' else ''}{cell(r.get('problem'))} | {cell(r.get('why'))} | {cell(r.get('fix'))} | "
-           f"{cell(said(r))} | {cell(keys.get(r['q'], 'none given'))}{mark(r)} | {cell(r.get('source'))} |" for r in rows]
+           f"{'Video: ' if r.get('type') == 'video' else ''}{cell(r.get('problem'))} | {cell(r.get('ncert') or r.get('why'))} | {cell(r.get('fix'))} | "
+           f"{cell(said(r))} | {cell(keys.get(r['q'], 'none given'))}{mark(r)} | {where(r)} |" for r in rows]
     bad = {r["q"] for r in rows}
     fine = [n for n in nos if n not in bad]
     if fine and not missing:
@@ -1002,11 +1041,13 @@ def proofread(jid, d):
         backed, rest = [n for n in fine if proof(n)], [n for n in fine if not proof(n)]
         unseen = [n for n in rest if not support.get(n)]
         rest = [n for n in rest if n not in unseen]
-        md += ["", f"**No {'major ' if major else ''}error, checked against NCERT:** " + ("; ".join(f"Q{n} ({cell(proof(n))})" for n in backed) or "none")]
+        md += ["", f"**No {'major ' if major else ''}error, checked against NCERT:** " + ("; ".join(f"Q{n} ({proof(n)})" for n in backed) or "none")]
         if rest:
             md += ["", f"**No error found, but NCERT does not cover it:** Q{', Q'.join(rest)}"]
         if unseen:
             md += ["", f"**NCERT check missing, look at these yourself:** Q{', Q'.join(unseen)}"]
+    if not ncert:
+        md.insert(1, "\n**NCERT was not checked:** the chapters are not on this computer and could not be downloaded.")
     if notes:
         md.insert(1, f"\n**Your instructions:** {notes}")
     if auto:

@@ -9,7 +9,7 @@ import hashlib, io, json, os, re, shutil, socket, subprocess, tempfile, time, ur
 REPO = "rishavm713-create/bio-paper-studio"
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_ZIP = 50_000_000
-NEEDED = ("SKILL.md", "VERSION", "render.py", "figures.py", "app/server.py", "app/cli.py", "app/update.py", "app/learn.py", "app/video.py", "app/index.html")
+NEEDED = ("SKILL.md", "VERSION", "render.py", "figures.py", "app/server.py", "app/cli.py", "app/update.py", "app/learn.py", "app/video.py", "app/place.py", "app/ncert-pages.json", "app/index.html")
 # files of older versions that must go when a newer one is installed
 REMOVED = ("references/exams/neet-chemistry.json", "references/profiles/neet-chemistry.md", "references/subjects/chemistry/subject.json")
 

@@ -5,6 +5,7 @@
                     [--student] [--notes "..."] [--source chapter.pdf]
     cli.py proofread --file paper.pdf [--notes "..."] [--full] [--video FILE_OR_LINK]
                          reports major errors only; --full adds spelling, format and repeats
+    cli.py ncert --source "NCERT XI Ch 14" --line "WORDS FROM NCERT"   the page, section and link
     cli.py video-setup   installs what video checking needs, once
     cli.py revise --file PAPER.pdf --change "..."   changes a finished paper into a new file and learns the taste behind it
     cli.py prefer "..."  remembers one general rule for every later paper
@@ -130,6 +131,9 @@ def main():
     r.add_argument("--full", action="store_true")
     r.add_argument("--video", default="")
     sub.add_parser("video-setup")
+    r = sub.add_parser("ncert")
+    r.add_argument("--source", default="")
+    r.add_argument("--line", required=True)
     v = sub.add_parser("revise")
     v.add_argument("--file", required=True)
     v.add_argument("--change", required=True)
@@ -141,6 +145,10 @@ def main():
     for folder in (app.OUT, app.MY_STYLE, app.INBOX):
         os.makedirs(folder, exist_ok=True)
 
+    if a.cmd == "ncert":
+        spot = app.place.find(app.REFS, a.source, a.line)
+        print(f"{spot['where']}\n{spot['url']}" if spot else "That line is not in the NCERT text here.")
+        return
     if a.cmd == "video-setup":
         sys.exit(app.video.setup())
     if a.cmd == "prefer":
