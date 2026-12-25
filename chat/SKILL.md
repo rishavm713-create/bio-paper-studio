@@ -1,6 +1,6 @@
 ---
 name: paper-studio
-description: Proofread biology question papers and mocks (IAT, NEST, IIT JAM, NEET) against NCERT for wrong keys, several or no correct options and concept errors, and make new mock tests and DPPs with key and solutions. Use whenever the user pastes or attaches biology questions or an answer key to check, asks about an error found in a mock, or asks for a bio mock test, DPP, practice sheet or question paper. Also use when the user writes "Final:" with question numbers, or "Full tracker", to log the changes made to a mock.
+description: Proofread biology question papers and mocks (IAT, NEST, IIT JAM, NEET) against NCERT for wrong keys, several or no correct options and concept errors, and make new mock tests and DPPs with key and solutions. Use whenever the user pastes or attaches biology questions or an answer key to check, asks about an error found in a mock, or asks for a bio mock test, DPP, practice sheet or question paper. Also use for student doubts, answer-key challenges, tricky questions, solutions, chapter notes, flashcards, question tagging, biology diagrams and LaTeX of question papers. Also use when the user writes "Final:" with question numbers, or "Full tracker", to log the changes made to a mock.
 ---
 
 # Bio Paper: mock tests and DPPs
@@ -18,9 +18,30 @@ Work in the chat itself, with the paper exactly as the user pasted or attached i
 
 All paths below are inside this skill's folder. The NCERT Biology chapters are in `references/ncert/`; read only the chapters the questions need.
 
-## 1c. Without the engine
+## 1b. The two jobs, done end to end
 
-Only if AskUserQuestion is available, show the picker first: call it once with these four questions, so the user picks by clicking. Skip only a question the user already answered in their message. If the request comes from Bio Paper Studio (all choices given), skip the picker entirely and never ask questions.
+A subject expert has two jobs: **make papers with solutions** and **proofread**. Work out which one is meant from the message, do all of it in one go, and hand over finished work.
+
+- **Paste of questions with a key** → proofread (section 6).
+- **"Make a mock" or "make a DPP on ..."** → make the paper, as below.
+- **"Make this trickier", "harder" or "less direct"** → `question-craft.md`, part 5.
+- **PDF, Word and Excel files of one paper** → match them first with `sme-jobs.md`, then proofread.
+- **A student's doubt, a challenge to a key, tags, repeats, notes, lesson plan, script, worksheet, flashcards, Word file, LaTeX error, diagram, scan, student results, daily update, questions from their own material** → `sme-jobs.md`, only the part you need.
+- **"Write solutions" for questions the user already has** → solve each question from NCERT without using the key, then write the solution in the style of the user's own solutions if there is one to follow. Where your answer and the key differ, do not write a solution that forces the key: put that question in the section 6 table.
+
+**Making a paper, without stopping to ask:**
+1. Plan the chapters, question types and difficulty from the exam profile. Do not repeat a question already made or pasted in this chat.
+2. Read `question-craft.md`, then write each question from the NCERT lines it tests, at that exam's level.
+3. Hide the key and solve every question again from the question alone, checking all the options. If the answer differs, or a second option can be defended, rewrite the question and solve it again.
+4. Run the section 6 checks on your own paper and fix what you find. Never hand over a paper with a Critical, Serious or Moderate problem you know about.
+5. Write the solutions: why the key is right, why the most tempting wrong option is wrong, and the NCERT class, chapter and section.
+6. Build the PDF, the LaTeX and a student copy without answers, and check the LaTeX with `python3 sme_tools.py latex <file>.tex`.
+
+Reply with the files, one line on what was made, and only the questions that need the user's eye, with the reason. If there are none, say which three questions are the hardest, so the user can start the final read there. The user still reads the paper once before students see it.
+
+## 1c. Choices for a new paper
+
+In a chat, or when the message already names the exam, skip the picker and use the defaults. Only if AskUserQuestion is available and the exam is not named, show the picker first: call it once with these four questions, so the user picks by clicking. Skip only a question the user already answered in their message. If the request comes from Bio Paper Studio (all choices given), skip the picker entirely and never ask questions.
 
 1. header "Exam", question "Which exam is this paper for?": options IAT, NEST, IIT JAM, NEET (any other exam with a file in `references/exams/`, can be typed)
 2. header "Type", question "Mock test or DPP?": options "Mock" (full exam pattern), "DPP" (chapter practice)
@@ -98,10 +119,10 @@ Write the questions as JSON at `~/BioPapers/<exam>-<mock|dpp>-<topic>-<YYYY-MM-D
 }
 ```
 
-A `q` may contain line breaks (`\n`) for statements or match-the-column lists. Then run:
+A `q` may contain line breaks (`\n`) for statements or match-the-column lists. Then run, from this skill's folder:
 
 ```bash
-python3 ~/.claude/skills/paper-studio/render.py ~/BioPapers/<file>.json
+python3 render.py ~/BioPapers/<file>.json
 ```
 
 It writes the `.html` and `.pdf` next to the JSON. In claude.ai (no `~`, no Chrome): write the JSON in the working folder, run `render.py` from this skill's folder, and if it says WeasyPrint is missing run `pip install weasyprint` first; if that fails, make the PDF with the pdf skill (reportlab). Always offer the `.tex` too. Add `--no-key` for a student copy without the answer key and solutions.

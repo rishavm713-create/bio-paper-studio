@@ -1,8 +1,8 @@
 <h1 align="center">Bio Paper Studio</h1>
 
-<p align="center"><b>A second pair of eyes for people who set biology papers.</b><br>
-It checks every option against NCERT, tells a wrong key from a quibble, and fixes the question with the fewest words possible.<br>
-It also writes full mocks and DPPs for NEET, IAT, NEST and IIT JAM. Free and open source, for Claude.</p>
+<p align="center"><b>For biology subject experts: make the paper, write the solutions, proofread it.</b><br>
+Ask for a mock or DPP and get questions, key and solutions. Paste a paper and get the real errors, with NCERT proof and the smallest fix.<br>
+NEET, IAT, NEST and IIT JAM. Free and open source, for Claude.</p>
 
 <p align="center">
 <a href="https://github.com/rishavm713-create/bio-paper-studio/releases/latest"><img src="https://img.shields.io/github/v/release/rishavm713-create/bio-paper-studio?label=download" alt="Latest release"></a>
@@ -11,9 +11,37 @@ It also writes full mocks and DPPs for NEET, IAT, NEST and IIT JAM. Free and ope
 <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-green.svg" alt="MIT License"></a>
 </p>
 
-<p align="center"><a href="#see-it-work">See it work</a> · <a href="#for-subject-experts">For subject experts</a> · <a href="#check-papers-in-a-claude-chat">Use it in a chat</a> · <a href="#install-the-app">Install the app</a> · <a href="#exams">Exams</a> · <a href="#troubleshooting">Troubleshooting</a></p>
+<p align="center"><a href="#your-work-in-plain-requests">What it does for you</a> · <a href="#see-it-work">See it work</a> · <a href="#for-subject-experts">For subject experts</a> · <a href="#check-papers-in-a-claude-chat">Use it in a chat</a> · <a href="#install-the-app">Install the app</a> · <a href="#exams">Exams</a> · <a href="#troubleshooting">Troubleshooting</a></p>
+
+## Your work, in plain requests
+
+| | Make papers and solutions | Proofread |
+|---|---|---|
+| **You say** | "Make an IAT mock, 15 questions, mixed" | Paste the paper with its key, or attach the PDF, the Word solutions and the Excel key |
+| **It does** | Plans the chapters, writes from NCERT, solves every question again without the key, rewrites the weak ones, writes the solutions | Matches the files by question number, checks NCERT, every option and the key, defends your question first, ranks what is left |
+| **You get** | PDF, LaTeX and a student copy without answers | One table with proof and the smallest fix, and the changed lines in LaTeX |
+| **You do** | Read it once and approve | Accept or reject each change |
+
+**And the rest of the day's work, in the [chat version](#check-papers-in-a-claude-chat):**
+
+| Say | You get |
+|---|---|
+| "Make this question trickier" | Two versions, one with new options and one with a new situation, and the trap in each |
+| "Write the solutions" | A solution per question, with the NCERT section, and a warning where the key looks wrong |
+| "Answer this doubt" | A short reply you can send to the student |
+| "A student challenges Q12" | The decision with proof, and a polite reply |
+| "Check my LaTeX" | The file is really compiled, and the errors are found by line |
+| "Draw the gel" (or pedigree, feedback loop, cladogram, CsCl bands, Punnett square) | A black-and-white exam figure drawn from data |
+| "Any repeats in these mocks?" | Similar questions across papers |
+| "Tag these for the question bank" | Chapter, topic, concept, difficulty and source, in a sheet |
+| "Notes and flashcards for this chapter" | Notes in Word or PDF, and an Anki file |
+| "Which questions look wrong in these results?" | Questions that strong students get wrong, checked again with NCERT |
+
+It does not draw anatomy. For a heart or a nephron it names the NCERT figure to use, because a pretty but wrong diagram is worse than none.
 
 ## See it work
+
+A proofread, on one question:
 
 > **Q.** An animal cell has 20 chromosomes and 40 pg of DNA in G2. What does each cell have just after meiosis I?
 >
@@ -75,6 +103,10 @@ flowchart LR
 ### Teach it something
 
 The rules it has learned so far are in [`chat/lessons.md`](chat/lessons.md), in plain English. If it got something wrong, [open an issue](https://github.com/rishavm713-create/bio-paper-studio/issues) with the general rule it should have followed. Please don't post unpublished questions. An accepted rule reaches everyone using the chat version at their next update.
+
+### How a tricky question is built
+
+It starts from one NCERT idea and the mistake students really make with it, then puts the idea in a new situation. Each wrong option comes from one named mistake, no option answers the question at first sight, and the second-best option is argued for as hard as possible before the question is kept. The full rules are in [`chat/question-craft.md`](chat/question-craft.md).
 
 ## Check papers in a Claude chat
 

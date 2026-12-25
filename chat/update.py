@@ -1,9 +1,10 @@
-"""Gets the newest checking rules from GitHub, once per chat. Only the files listed in chat/latest.json change;
+"""Gets the newest checking rules from GitHub, before each mock. Only the files listed in chat/latest.json change;
 the NCERT chapters and my-lessons.md are never touched. Any problem keeps the version that is here."""
 import hashlib, json, os, shutil, subprocess, sys, urllib.request
 
 BASE = "https://raw.githubusercontent.com/rishavm713-create/bio-paper-studio/main/chat/"
-ALLOWED = {"SKILL.md", "lessons.md", "place.py", "ncert-pages.json", "update.py", "find_video.py", "THIRD-PARTY.md"}
+ALLOWED = {"SKILL.md", "lessons.md", "place.py", "ncert-pages.json", "update.py", "find_video.py", "THIRD-PARTY.md",
+           "render.py", "figures.py", "sme_tools.py", "sme-jobs.md", "question-craft.md"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
