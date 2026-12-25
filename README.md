@@ -131,7 +131,7 @@ There is nothing to install. You need a Claude chat that can open files and run 
    ```
 3. Paste a mock with its answer key.
 
-You get one table, the changed lines in LaTeX, a count of easy, moderate and hard questions, and a short and a long video on each concept where it finds one. A long paper is checked in parts and keeps its place, so you can say "continue" if the chat stops. At the end it asks which changes you accept. Answer `all`, `none` or `Q4, Q13`, and it gives those changes as rows for your tracking sheet, with reason and proof. It looks for newer rules here before every mock.
+You get one table, the changed lines in LaTeX, a count of easy, moderate and hard questions, and, for Critical and Serious errors, a short and a long video on the concept where it finds one. A long paper is checked in parts and keeps its place, so you can say "continue" if the chat stops. At the end it asks which changes you accept. Answer `all`, `none` or `Q4, Q13`, and it gives those changes as rows for your tracking sheet, with reason and proof. It looks for newer rules here before every mock.
 
 The NCERT chapters are not in the download. The chat fetches them from ncert.nic.in, which can take several minutes the first time.
 
