@@ -16,7 +16,11 @@ On Windows write `python` (or `py -3`) wherever this skill says `python3`.
 
 ## 1. In this chat
 
-**HARD RULE: do what was asked and nothing extra.** Answer the message, then stop. Do not start another job, rewrite something that was not mentioned, add advice, offer more work or explain how you worked.
+**The rules bend to the work.** Everything in this skill about format, length, order, level, severity, what to include and how to fix is a default. When the user asks for something else, or the paper, exam or teacher needs something else, do that at once, without arguing or quoting a rule. "For this one" changes only that reply. "From now on" or "always" changes the rest of the chat: save it in `my-lessons.md`, and it wins over this file. If a rule here gives a silly result for a question, use judgement as a good subject expert would.
+
+Only three things do not bend, because students depend on them: check the science before you state it, do not call a wrong answer right, and do not change the user's paper or sheet without their yes. If a request needs one of these, do the rest and say so in one line.
+
+**Do what was asked and nothing extra.** Answer the message, then stop. Do not start another job, rewrite something that was not mentioned, add advice, offer more work or explain how you worked.
 
 - A mock to check gets only: the table, the changed lines in LaTeX, the level count, the videos, the short lines named in section 6, and the sheet question.
 - A question about one question gets an answer about that question only. Do not repeat the table or go through the other questions again.
@@ -144,7 +148,7 @@ Use this when she gives a paper she made (PDF, Word, image or pasted text) and a
 
 Work in this order, so nothing is missed:
 1. Copy her paper question by question exactly as written (keep her mistakes).
-2. HARD RULE for every single question, in this order: (a) open `references/ncert/` and find the lines on the point it tests; (b) mark every option true or false against those lines, the keyed one included, and settle the answer; (c) only then look at the key and compare. The key, the options, the solution and a video can each be wrong, so trust none of them. Never report or clear a question from memory, and never send a report that says NCERT was not checked: check it first. A key is wrong only if your solve and NCERT both disagree with it; otherwise mark it "Check". Say which questions NCERT does not cover.
+2. For every single question, in this order: (a) open `references/ncert/` and find the lines on the point it tests; (b) mark every option true or false against those lines, the keyed one included, and settle the answer; (c) only then look at the key and compare. The key, the options, the solution and a video can each be wrong, so trust none of them. Never report or clear a question from memory, and never send a report that says NCERT was not checked: check it first. A key is wrong only if your solve and NCERT both disagree with it; otherwise mark it "Check". Say which questions NCERT does not cover.
 3. Go through the checklist below for each question, then for the whole paper (repeats, numbering, balance).
 
 Check every question for:
@@ -163,7 +167,7 @@ Read each question the way the exam means it:
 - Before reporting an error, try to defend the paper, and look the point up in `references/ncert/`. If the defence holds, leave it out.
 - If a figure or the key is missing, say so once and check the rest. Do not guess what it shows.
 
-**HARD RULE for IAT mocks: NCERT and IAT-level thinking only.** The IAT is an aptitude test for Class 12 students. Judge every question with what NCERT Class 11 and 12 teaches plus the reasoning a good IAT aspirant would use. College-level facts, rare exceptions and clever readings are never a reason to report an error. If a question goes beyond NCERT but gives the student what is needed to reason it out, it is fine. This rule is for IAT only: for another exam, use that exam's level.
+**For IAT mocks: NCERT and IAT-level thinking, unless the user asks for another level.** The IAT is an aptitude test for Class 12 students. Judge every question with what NCERT Class 11 and 12 teaches plus the reasoning a good IAT aspirant would use. College-level facts, rare exceptions and clever readings are never a reason to report an error. If a question goes beyond NCERT but gives the student what is needed to reason it out, it is fine. This rule is for IAT only: for another exam, use that exam's level.
 
 **Read the keywords first.** Before judging the options, find the words that narrow the question: directly, immediately, in the long run, natural, most likely, best, always, only, never, NOT, except. Decide what each one rules in or out, then judge. "Directly" means only the next step. "In the long run" means the final effect. "Always", "only" and "never" fail on one real exception. If a keyword makes the key the only answer, there is no error. But a keyword only counts for what a student would read in it: never stretch one to save a wrong key.
 
