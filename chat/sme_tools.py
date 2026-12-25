@@ -1,6 +1,7 @@
 """Small tools for a biology subject expert's other jobs. Packages install themselves on first use.
 
   python3 sme_tools.py intake paper.pdf solutions.docx key.xlsx       match questions, solutions and key by number (any order, any of them)
+  python3 sme_tools.py done matched.json 1-20 "Q4: key is C" ...        save what was checked in a long paper; without numbers it shows what is left
   python3 sme_tools.py repeats mock1.txt mock2.txt paper.json ...     same or nearly the same question, within and across papers
   python3 sme_tools.py bank paper.json [--bank question-bank.csv]     add a paper's questions and tags to the question bank
   python3 sme_tools.py word paper.json [--no-key]                     Word file of a paper, with key and solutions
@@ -47,7 +48,7 @@ def words_in(path):
         thin = [i for i, p in enumerate(pages, 1) if len(p.strip()) < 40]
         if thin:
             print(f"WARN {os.path.basename(path)}: no text on page(s) {thin}: scans or pictures, look at them")
-        return "\n".join(pages)
+        return "\n".join(f"[[page {i}]]\n{p}" for i, p in enumerate(pages, 1))
     if kind == "docx":
         if not need("docx", "python-docx"):
             sys.exit("python-docx could not be installed: read the Word file directly instead.")
@@ -98,17 +99,22 @@ def key_in(path):
 
 
 def intake(paths):
-    q, sol, key = {}, {}, {}
+    q, sol, key, page = {}, {}, {}, {}
     for p in paths:
         name = os.path.basename(p)
         if p.lower().endswith((".xlsx", ".xlsm", ".csv")):
             key = key_in(p)
             print(f"{name}: key for {len(key)} questions")
             continue
-        found = numbered(words_in(p))
+        found, at, where = numbered(words_in(p), True), 0, {}
+        for n in sorted(found):
+            where[n] = at
+            at = int((re.findall(r"\[\[page (\d+)\]\]", found[n]) or [at])[-1])
+            found[n] = re.sub(r"\s*\[\[page \d+\]\]\s*", "\n", found[n]).strip()
+        found.pop(0, None)
         with_options = sum(bool(re.search(r"\(?[Aa][.)]\s.*?\(?[Bb][.)]\s", t, re.S)) for t in found.values())
         if found and not q and with_options >= len(found) / 2:
-            q = found
+            q, page = found, where
             print(f"{name}: {len(q)} questions")
         else:
             sol = found
@@ -131,12 +137,42 @@ def intake(paths):
     if clash:
         print("CLASH key and solution: " + ", ".join(clash))
     out = os.path.join(os.path.dirname(os.path.abspath(paths[0])), "matched.json")
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump([{"number": n, "question": q.get(n, ""), "key": key.get(n, ""), "solution": sol.get(n, "")} for n in every], f, ensure_ascii=False, indent=1)
+    old = {x["number"]: x for x in paper(out)} if os.path.isfile(out) else {}
+    rows = [{"number": n, "page": page.get(n) or "", "question": q.get(n, ""), "key": key.get(n, ""), "solution": sol.get(n, ""), "checked": False, "finding": ""} for n in every]
+    for x in rows:  # the same question again: keep the work already done on it
+        was = old.get(x["number"], {})
+        if all(was.get(k) == x[k] for k in ("question", "key", "solution")):
+            x.update(checked=was.get("checked", False), finding=was.get("finding", ""))
+    save(out, rows)
     print("MATCHED:", out)
 
 
-def numbered(text):
+def save(path, data):
+    with open(path + ".new", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(path + ".new", path)
+
+
+def done(path, span="", *found):
+    rows = paper(path)
+    if span:
+        first, last = (int(x) for x in (span.split("-") * 2)[:2])
+        notes = {int(m[1]): m[2] for m in (re.match(r"Q?(\d+):\s*(.*)", x, re.S) for x in found) if m}
+        lost = [n for n in notes if not first <= n <= last]
+        if len(notes) != len(found) or lost:
+            return print("Nothing saved: write each finding like \"Q4: key is C\", inside the range")
+        for x in rows:
+            if first <= x["number"] <= last:
+                x["checked"], x["finding"] = True, notes.get(x["number"], "")
+        save(path, rows)
+    left = [x["number"] for x in rows if not x["checked"]]
+    print(f"{len(rows) - len(left)} of {len(rows)} checked. " + (f"Next: Q{left[0]}" if left else "All done."))
+    for x in rows:
+        if x["finding"]:
+            print(f"Q{x['number']} (page {x['page'] or '?'}): {x['finding']}")
+
+
+def numbered(text, start=False):
     """{number: text}. A number counts as a new question only if it moves forward a little."""
     out, last = {}, 0
     for part in re.split(r"(?m)^(?=\s*(?:Q(?:uestion)?\.?\s*|Sol(?:ution)?\.?\s*)?\d{1,3}\s*[.):]\s)", text):
@@ -144,8 +180,8 @@ def numbered(text):
         if m and last < int(m[1]) <= last + 5:
             last = int(m[1])
             out[last] = m[2].strip()
-        elif last:
-            out[last] += "\n" + part.strip()
+        elif last or start:
+            out[last] = out.get(last, "") + "\n" + part.strip()
     return out
 
 
@@ -157,7 +193,7 @@ def questions(path):
     if path.lower().endswith("matched.json"):
         return [(x["number"], x["question"]) for x in paper(path)]
     text = re.split(r"(?mi)^\W*(?:answer key|solutions)\b", words_in(path))[0]
-    return list(numbered(text).items())
+    return list(numbered(re.sub(r"\[\[page \d+\]\]\n", "", text)).items())
 
 
 def keywords(text):
@@ -442,6 +478,8 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     if a[0] == "intake":
         intake(files)
+    elif a[0] == "done":
+        done(*a[1:])
     elif a[0] == "repeats":
         repeats(files)
     elif a[0] == "bank":

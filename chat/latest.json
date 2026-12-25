@@ -1,5 +1,5 @@
 {
- "version": 9,
+ "version": 10,
  "files": {
   "SKILL.md": "3d37ab73e08c389836fb60872cab7188b6533fed11cde98fd0e94945be99fada",
   "lessons.md": "15302e342ad42ad732f771a9eb846a472c72493be865f3fdc48b0b7ecb32941f",
@@ -10,8 +10,8 @@
   "THIRD-PARTY.md": "7ac1896286c4475b7a8c6051cca8c397ed2e081f83f81b0da0e794b997c2f9d7",
   "render.py": "40169fcdc8f383bf8ddf13a3beac5a33f825743e2b16e6bc9b0f92b3daf3f114",
   "figures.py": "387054999952242e2c9200ed44d7fed15e59f5e1d3923bea93ccb673c334f3c6",
-  "sme_tools.py": "f30cae471e12f801868e0d6f3fe36e4a0f2b455b039a7e07bfd15f9b07c6b9f0",
-  "sme-jobs.md": "1a4f74060e0749039237d21d4d562aa966af3394d8142e7fe91e4cecc042824f",
+  "sme_tools.py": "604c5bdcb449159de06e8ff34008d667170ced1db6146cec81d3db303005c6f6",
+  "sme-jobs.md": "a1f8d52f88c605165443db2d98d9458fbbf3d3094bc06d41ad8f00c93cd17245",
   "question-craft.md": "7f50c189459ad8560b87b9b847900346bd418e7b0da9cf2aa6dd45bef918fe5b"
  }
 }

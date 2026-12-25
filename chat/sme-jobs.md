@@ -10,7 +10,7 @@ The usual delivery is a PDF paper, a Word file of solutions and an Excel key. Ru
 
 1. Compare the number of questions with the paper itself. Text from a PDF loses figures, tables, subscripts and Greek letters: look at the page before judging any question with one, and never report an error that is only a reading problem.
 2. Proofread as in section 6: solve first, then compare with the key, then check that the solution really supports the key.
-3. For a long paper work in groups of 15 to 20 and give one table at the end. Say how many questions were checked. If you could not check some, list them.
+3. For a long paper work in groups of 15 to 20. After each group run `python3 sme_tools.py done matched.json 1-20 "Q4: key is C, not D" "Q13: B and C both fit"` (numbers alone if nothing was wrong). If the chat stops or the user says "continue", run `python3 sme_tools.py done matched.json` first: it shows what is finished, what was found and where to go on. Do not start again. Carry on through all groups in one go, then give one table at the end with the page of each question. Say how many were checked, and list any you could not check.
 
 Never change the user's files. Other sources, such as a teacher's material or a textbook they attach, come after NCERT for exam level. If two sources disagree, show both.
 
