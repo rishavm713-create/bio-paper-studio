@@ -1,7 +1,8 @@
 <h1 align="center">Bio Paper Studio</h1>
 
-<p align="center"><b>Biology mock tests and DPPs for NEET, IIT JAM, IAT and NEST, and a proofreader for the papers you already have.</b><br>
-Free and open source. Runs on your own computer with Claude Code.</p>
+<p align="center"><b>A second pair of eyes for people who set biology papers.</b><br>
+It checks every option against NCERT, tells a wrong key from a quibble, and fixes the question with the fewest words possible.<br>
+It also writes full mocks and DPPs for NEET, IAT, NEST and IIT JAM. Free and open source, for Claude.</p>
 
 <p align="center">
 <a href="https://github.com/rishavm713-create/bio-paper-studio/releases/latest"><img src="https://img.shields.io/github/v/release/rishavm713-create/bio-paper-studio?label=download" alt="Latest release"></a>
@@ -10,7 +11,88 @@ Free and open source. Runs on your own computer with Claude Code.</p>
 <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-green.svg" alt="MIT License"></a>
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#use-it">Use it</a> · <a href="#how-answers-are-checked">How answers are checked</a> · <a href="#exams">Exams</a> · <a href="#troubleshooting">Troubleshooting</a></p>
+<p align="center"><a href="#see-it-work">See it work</a> · <a href="#for-subject-experts">For subject experts</a> · <a href="#check-papers-in-a-claude-chat">Use it in a chat</a> · <a href="#install-the-app">Install the app</a> · <a href="#exams">Exams</a> · <a href="#troubleshooting">Troubleshooting</a></p>
+
+## See it work
+
+> **Q.** An animal cell has 20 chromosomes and 40 pg of DNA in G2. What does each cell have just after meiosis I?
+>
+> (A) 10 chromosomes, 10 pg  (B) 10 chromosomes, 20 pg  (C) 20 chromosomes, 20 pg  (D) 20 chromosomes, 40 pg
+>
+> **Key: A**
+
+| Severity | Error | Reason (NCERT) | Smallest change | Where |
+|---|---|---|---|---|
+| **Critical** | The key is wrong. B is correct. | In anaphase I the homologues separate but sister chromatids stay together. Each cell gets 10 chromosomes, still with two chromatids each: half of 40 pg is 20 pg. | "meiosis I" → "meiosis II", and key A becomes right. Or change the key to B. | XI Ch 10, section 10.4, [PDF page 8](https://ncert.nic.in/textbook/pdf/kebo110.pdf#page=8) |
+
+One word changes. The options and the key stay as they are.
+
+<sub>This question was written for this page to show the report format.</sub>
+
+## For subject experts
+
+A checker that lists every possible quibble wastes an expert's evening: you end up arguing with the tool instead of fixing the paper. This one is built to avoid that.
+
+**It solves before it looks.** NCERT first, then every option, then your key. The key, the options, the solution and the video can each be wrong, so none of them counts as proof.
+
+**It argues your side first.** Before anything reaches the report, it tries to defend your question. If the defence holds, the point is dropped.
+
+**It ranks what is left.**
+
+| Level | Meaning | What you do |
+|---|---|---|
+| **Critical** | The key is wrong, or no option is correct | Fix it |
+| **Serious** | A well-prepared student can defend a second option | Usually fix it |
+| **Moderate** | The key is right, but there is a valid challenge few students would raise | Your call |
+| Edge case | Wrong only under an unusual reading | Named in one line, kept out of the table |
+
+**It thinks like the student in the exam hall.** An IAT question is judged with NCERT and IAT-level reasoning. A graduate-level exception is not an error, and a hypothetical organism is allowed to be hypothetical.
+
+**It respects work already done.** Solutions are typeset and videos are recorded, so it looks for the smallest word swap that keeps your key, and gives the changed lines in LaTeX.
+
+**It shows its source.** Class, chapter, section and page, with a link that opens that page. A small program looks up the quoted line in the NCERT text, which helps catch invented references. When NCERT is silent, it says so.
+
+```mermaid
+flowchart LR
+    A[Your question] --> B[Find it in NCERT]
+    B --> C[Test every option]
+    C --> D[Compare with your key]
+    D --> E{Can the question<br>be defended?}
+    E -- yes --> F[Left alone]
+    E -- no --> G[Rank it, prove it,<br>smallest fix]
+    G --> H((You decide))
+```
+
+**You have the last word.** Disagree, and it checks again. If you are right, it withdraws the point and keeps the general rule. If NCERT says otherwise, it shows you the page instead of agreeing to be polite.
+
+### What it can't do
+
+- It makes mistakes. Its accuracy has not been measured on a large set of papers, so read every finding, and every new paper, before it reaches students.
+- It is only as good as what it can see. Send figures and graphs along with the question.
+- It suggests YouTube videos by title and channel. It has not watched them.
+- It doesn't replace you. It is there to put your time where the real errors are.
+
+### Teach it something
+
+The rules it has learned so far are in [`chat/lessons.md`](chat/lessons.md), in plain English. If it got something wrong, [open an issue](https://github.com/rishavm713-create/bio-paper-studio/issues) with the general rule it should have followed. Please don't post unpublished questions. An accepted rule reaches everyone using the chat version at their next update.
+
+## Check papers in a Claude chat
+
+There is nothing to install. You need a Claude chat that can open files and run code.
+
+1. Download [paper-studio-chat.zip](https://github.com/rishavm713-create/bio-paper-studio/releases/latest/download/paper-studio-chat.zip) and attach it to the chat.
+2. Paste this:
+
+   ```text
+   Unzip this and use this paper-studio skill for the rest of this chat. Reply only "Ready".
+   ```
+3. Paste a mock with its answer key.
+
+You get one table, the changed lines in LaTeX, and a short and a long video on each concept where it finds one. Type `Final: Q4, Q13` and it gives those changes as rows for your tracking sheet, with reason and proof. It looks for newer rules here before every mock.
+
+The NCERT chapters are not in the download. The chat fetches them from ncert.nic.in, which can take several minutes the first time.
+
+## Make a paper
 
 Ask for a paper in one line:
 
@@ -31,7 +113,9 @@ You get a print-ready PDF with the questions, the answer key and a short solutio
 - **Learns your taste.** Ask for a change once, and later papers start that way. Earlier questions and mistakes are not repeated.
 - **Follows your material.** Upload your own chapter and the paper is based on it.
 
-## Install
+## Install the app
+
+The app makes papers and checks them on your own computer. The newest checking rules (severity levels, keeping your key, LaTeX lines) are in the chat version above and are not in the app yet.
 
 You need [Claude Code](https://claude.com/claude-code) and a paid Claude plan. Open Claude Code, paste the line for your computer, and allow it to run.
 
@@ -179,7 +263,9 @@ Found a wrong answer, or want another exam? [Open an issue](https://github.com/r
 
 ## Credits and license
 
-Co-created by Rishav Mishra and Anuva.
+Co-created by **Rishav Mishra**, who builds it, and **Anuva**, who fine-tunes the checking rules as its biology subject expert.
+
+The format for recording lessons is adapted from [pskoett/pskoett-ai-skills](https://github.com/pskoett/pskoett-ai-skills) (MIT).
 
 The code is under the [MIT License](LICENSE). NCERT chapters and past papers belong to their owners (NCERT, NTA, the IITs, the IISERs and NISER), are not part of this repository, and are for personal study only.
 

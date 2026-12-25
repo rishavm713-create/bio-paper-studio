@@ -7,9 +7,9 @@ description: Proofread biology question papers and mocks (IAT, NEST, IIT JAM, NE
 
 Makes a biology paper for one of four exams. Output: a PDF (and HTML) with the paper, then the answer key, then solutions.
 
-## 0. Before the first mock in a chat
+## 0. Before every mock
 
-1. Run `python3 update.py` in this skill's folder, once per chat. If it prints UPDATED, read the SKILL.md it names and follow that one. Then run it one more time, in case the new version brought new files. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks.
+1. Run `python3 update.py` in this skill's folder before every mock, also in an old chat that is already using this skill. It takes a second. If it prints UPDATED, read the SKILL.md it names and follow that one. Then run it one more time, in case the new version brought new files. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks.
 2. Read `lessons.md`, and `my-lessons.md` if it exists, and apply them to every mock.
 
 ## 1. In this chat
