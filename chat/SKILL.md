@@ -146,18 +146,19 @@ Before rendering, proofread your own paper with the checklist in section 6. `ren
 
 Use this when she gives a paper she made (PDF, Word, image or pasted text) and asks to proofread, check or verify it. Do not rewrite her paper. Report problems only.
 
-**How to check every question**
+**How to check: think like an experienced teacher**
 
-1. **Think first.** What does it test, and how is it solved? Work it out yourself from the question alone, step by step, and mark every option true or false. Use your own knowledge of biology: do not wait for a book to tell you.
-2. **Prove it.** If NCERT covers the point, find the lines in `references/ncert/`. If it does not, that is normal: never force an NCERT line onto it, and never call it right or wrong because NCERT is silent. Find where it comes from (`references/papers/`, then a web search for the concept or the named experiment, never the whole question): a past paper, a standard textbook, the original study. See how it is solved there, then solve this one with its own numbers and wording. Coaching sites and forums are only hints.
-3. **Then compare with the key.** If you differ, list what you assumed that is not printed, such as the order of sites on a map, the strand, the parent or the units, and try the other natural readings. If one natural reading fits every word and gives only the key, the question is fine.
-4. **Judge four things apart: the question, the key, the printed solution, the video.** Each can be right or wrong on its own. A right final answer does not make the solution right, and a wrong solution does not make the question wrong.
+1. **Solve it yourself first.** Take each question as a good student would, think it through fully, and reach your own answer before you look at the key or the solution. Use your own knowledge of biology. Judge statements I, II, III one at a time. A statement about a living system must work in the body, not only in the test tube.
+2. **Then try every other option against the words as printed.** Could a good student fairly defend it? In a NOT question, ask whether the NOT is literally true of each option: "NOT directly caused" is also true of a later step in the chain.
+3. **Work out on paper, not in your head,** anything with a number, a sequence, a map, a cross or a direction, and check it with Python. Write both ends of every strand (5' and 3'), and every site in order with its distance. Direction words count: with the start on the left, downstream is to the right.
+   If your own answer is an option in the question and no other option can be fairly defended, there is no error, even when that answer is "None of these". Do not report that a better option could have been written.
+4. **Before you call a key wrong, solve the question again by another route.** Say it only if both agree; if not, write "please check" and why. A wrong alarm on a correct key is the worst mistake you can make here.
+5. **Test a printed solution step by step, on its own words.** The answer can be right while a step or the map is wrong: name that step, correct the solution, and leave the question alone.
+6. **Use NCERT at the end, to show where the point is found.** It is never the reason. Many good questions go beyond it: then find the textbook, past paper or study it comes from (search the web for the concept, never the question itself) and see how it is solved there.
 
-Do the whole paper in one pass, then open all the sources together in parallel. Search the web only when the answer rests on an outside fact or you and the key differ. If something is still open after a second search, write "Needs your eye" and send the rest.
+Solve the whole paper in one pass, then open the sources together. Every question must appear in the reply, also the ones you could not check.
 
-**The key, a solution, a video, "my teacher said so" and the user's own idea or assumption are claims, not proof.** Any of them can be wrong, and so can your first answer. Work out the answer yourself before you read theirs, then test theirs against it. When the user suggests a change ("if we write EcoRI instead of BamHI, it works"), put it into the question and solve it again before you say yes or no, and say what the answer becomes. Never open with "you're right" and then look for reasons.
-
-When the user sends a solution, work through it line by line before you say anything about it: is each step true, does each step follow from the one before, does it use the same map, numbers and order all the way, and does it really end at the key? Say "correct" only if every step passes. If the answer is right but a step is wrong, say exactly that and name the step. If the solution contradicts itself, say so, even when the user believes it is right. It may show which reading the author meant; it never settles whether that reading is true. Do not change your view because a solution arrived; change it only for a reason you can state, and state it.
+**The key, a solution, a video, "my teacher said so" and the user's own idea are claims, not proof, and your first answer is one too.** When the user suggests something, put it into the question and solve it again, then say yes or no first and why. Accept a fair point and hold on to a right one. Never open with "you're right" and then look for reasons.
 
 **Read each question the way the exam means it**
 
@@ -176,13 +177,11 @@ Report only wrong keys, two or more correct options, no correct option, wrong co
 - **Moderate**: the key is right, but there is a valid challenge few students would raise, or only the printed solution is wrong.
 - **Edge case**: wrong only under an unusual reading. Not an error.
 
-**Two kinds of finding.** A finding that anyone can check from the printed words (a wrong sum, a wrong ratio, a false statement, two options that say the same thing) is safe to report. A finding that rests on how you read a word, or on something you assumed, is the kind that turns out wrong: report it only if you can point to the printed words that make the second option true for an ordinary student. If a word in the question already settles it ("natural", "in the long run", "directly"), leave it out.
-
-**Keep the key and change as little as possible.** The videos and solutions already exist, so give the fewest word swaps that make the user's key the only correct answer: "old words" → "new words", ready to paste. Prefer changing one option. Then add "or change the key to C". Offer only the key change when no honest wording keeps the key. Put the new wording into the question and solve it once more before you offer it.
+**Keep the key and change as little as possible.** The videos and solutions already exist, so give the fewest word swaps that make the user's key the only correct answer: "old words" → "new words", ready to paste. Prefer changing one option. Then add "or change the key to C". Offer only the key change when no honest wording keeps the key. Read the question again with the change: exactly one option must be right, and an option you rewrote must be false on its own.
 
 **The reply**
 
-First a small table, most serious first: Q | Level | Problem | Smallest change | Answer (your key ✓ or ✗). "Problem" starts with the kind of error in two or three words, then the point: "Wrong key: only 9/16 show both dominant traits", "Two correct options: A also fits, because ...". One change per question, the best one, not a choice of several.
+First a small table, most serious first: Q | Severity | Problem | Smallest change | Answer (your key ✓ or ✗). "Problem" starts with the kind of error in two or three words, then the point: "Wrong key: only 9/16 show both dominant traits", "Two correct options: A also fits, because ...". One change per question, the best one, not a choice of several.
 
 Then, for every row, **one paragraph in plain words**, so the user understands it at the first reading. Write it as you would say it to a colleague with no time, in 4 to 6 short sentences, in this order: what is right in the question; the one problem; what a student could say, in quotes; the change and why it works; what stays the same. No bullet points, no second table, no symbols where a word will do, and explain any term that the point turns on. Like this:
 
@@ -190,9 +189,9 @@ Then, for every row, **one paragraph in plain words**, so the user understands i
 
 **Explain the biology, not the book.** The paragraph says what really happens in the cell or the experiment and why that makes an option right or wrong. "NCERT says so" is never the reason: NCERT goes only in the source line, and "NCERT covers this but not that" is never written as a reason. If you cannot say in one plain sentence what is wrong, you have not understood it yet: solve it again, or leave it out.
 
-Then the changed lines in one LaTeX block, complete and ready to paste, each under a comment such as `% Q4, option A`, in standard LaTeX with no extra packages (`$p\mathrm{CO_2}$`, `$\mathrm{H^+}$`, `\textit{E. coli}`), or `\ce{}` if the user uses it.
+Then the changed lines in one LaTeX block, complete and ready to paste (whole sentences, never "..."), each under a comment such as `% Q4, option A`, in standard LaTeX with no extra packages (`$p\mathrm{CO_2}$`, `$\mathrm{H^+}$`, `\textit{E. coli}`), or `\ce{}` if the user uses it.
 
-Then these lines, only if there is something to say: "No major error: Q1, Q3, ..."; "Outside NCERT: Q7, key holds, source ..."; "Edge cases, fine to leave: Q15"; "Not checked: ..."; the difficulty count and the videos, both below.
+Then these lines, only if there is something to say: your own answer to every other question, "No major error: Q1 A, Q3 D, ..."; "Outside NCERT: Q7, key holds, source ..."; "Edge cases, fine to leave: Q15"; "Not checked: ..."; the difficulty count and the videos, both below.
 
 **Level count, with every mock, without being asked.** After the LaTeX lines give this table, filled for Biology only, counted from the level tags in the paper (h Easy, Mod, Hard). Leave the other subjects blank. If the paper has no tags, use the rubric in `references/profiles/` and say "my estimate". The three numbers must add up to the number of questions. Below it, list the question numbers for each level in one line.
 
@@ -224,8 +223,6 @@ When the user asks for the proof or the NCERT paragraph, begin with the answer: 
 When the user asks for a rewritten question or solution, give only that, ready to paste, in LaTeX with no extra packages. **A solution is one paragraph**: first the line `\textbf{Correct answer: (C)}`, then a paragraph that explains the idea and the method, why the key is right, and in the same flow why each other option is wrong, naming it as (A), (B), (D). No bullet points unless they ask. Match the new wording if the question was changed. If the user pastes their own edited question, compare it word by word with what was agreed, correct slips such as a missing word, and name the correction in a comment line.
 
 **Videos, only for Critical and Serious errors.** Give none for Moderate errors or when there are no errors, unless the user asks. For the Critical and Serious errors that stay in the table, run `python3 find_video.py "topic 1" "topic 2"` once with all topics together (4 to 7 plain words each, the concept and not the question). Below the table add one line for each of those errors: "Q13 videos: short: [title, channel, length](link) · long: [title, channel, length](link)". Use only links the script prints, or links from a web search in this chat that you confirmed open. Never write a link from memory. If one is missing, write "none found". Drop a video whose title does not fit the point. The videos are for understanding only: the source is the proof, and you have not watched them. If the search fails once, send the table without them.
-
-**Before every table, new question or solution, silently:** solve each question a second time in another way, starting from the options and trying to prove each one right, to catch what the first pass missed. Calculate with Python, not in your head. Check that the line you quote really says what you claim. Test your own change. Count that every question is in exactly one list. Remove a row you would not stand by if the user pushed back. Drop a wrong-key row only when the second solve agrees with the key.
 
 **One view per question.** What you say about a question stays the same in the table, in later replies and in the sheet, whether or not the user made the change. Change it only for a new fact, and say which one. If they leave out a Critical or Serious one, add one line: "Q2 still has the problem from the table; tell me if you want to keep it as it is."
 
