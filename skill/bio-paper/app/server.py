@@ -13,6 +13,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import learn  # noqa: E402
+import video  # noqa: E402
 import update as updater  # noqa: E402
 
 PORT = 8765
@@ -47,6 +48,7 @@ CLAUDE = shutil.which("claude") or next((c for c in (
     if os.path.exists(c)), "claude")
 PY = sys.executable or "python3"
 MODEL = os.environ.get("BIO_MODEL", "sonnet")
+JUDGE = os.environ.get("BIO_JUDGE_MODEL", "opus")  # decides which reported errors are real
 MAXW = 6  # parallel writers
 TYPES, LEVELS, FORMATS = {"Mock", "DPP"}, {"Easy", "Medium", "Hard", "Mixed"}, {"pdf", "tex", "both"}
 JOBS = {}
@@ -425,7 +427,7 @@ def save_upload(data, name, prefix):
     return path
 
 
-def run_claude(job, prompt, scratch, tag):
+def run_claude(job, prompt, scratch, tag, model=None):
     """One Claude Code call: no shell, reads the skill and references, writes only inside `scratch`."""
     read = [SKILL, REFS]
     if tag.startswith(LEARN_TAGS):
@@ -436,7 +438,7 @@ def run_claude(job, prompt, scratch, tag):
     if os.environ.get("ANTHROPIC_API_KEY"):
         env["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]
     env["PYTHONIOENCODING"] = "utf-8"
-    cmd = [CLAUDE, "-p", "--model", MODEL, "--output-format", "stream-json", "--verbose",
+    cmd = [CLAUDE, "-p", "--model", model or MODEL, "--output-format", "stream-json", "--verbose",
            "--restricted", "--strict-mcp-config", "--tools", "Read,Write,Edit,Glob,Grep", "--permission-mode", "dontAsk",
            "--allowedTools", "Edit(./**)", "--no-session-persistence", "--disable-slash-commands",
            "--add-dir", *dict.fromkeys(os.path.realpath(r) for r in read)]  # takes several values: keep it last
@@ -704,7 +706,7 @@ def load_render():
     return m
 
 
-TYPE_RANK = {"key": 0, "fact": 1, "repeat": 2, "format": 3, "spelling": 4, "language": 5}
+TYPE_RANK = {"key": 0, "fact": 1, "video": 1.5, "repeat": 2, "format": 3, "spelling": 4, "language": 5}
 
 
 def extract_prompt(src, out):
@@ -723,11 +725,80 @@ def her_instructions(notes):
             "format below.\n\n")
 
 
-def major_only(notes):
-    return bool(re.search(r"\bmajor\b", notes, re.I))
+MAJOR = ("Report ONLY major errors: a wrong key, two or more correct options, no correct option, or a concept or fact that is wrong. "
+         "Do not report spelling, italics, wording, style, format, repeats, or points that are only debatable or could be 'more precise'. "
+         "Before reporting, try to defend the paper as written: if NCERT supports it, or a Class 12 student would reach the keyed "
+         "answer without being misled, leave it out. An empty list is a good result.\n")
 
 
-def chunk_prompt(src, cpath, out, allq, notes=""):
+def judge(job, rows, qs):
+    """A stronger, sceptical reader decides which reported errors are real. Returns (rows to report, rows cleared) or None."""
+    big = [r for r in rows if r.get("type") in ("key", "fact", "video")]
+    if not big:
+        return rows, []
+    byno = {q["no"]: q for q in qs}
+    claims = [{"id": i, "question": byno.get(r["q"], {}), "claim": {k: r.get(k, "") for k in ("type", "problem", "fix", "right", "source")}}
+              for i, r in enumerate(big)]
+    said = None
+    for model in dict.fromkeys((JUDGE, MODEL)):  # the stronger model may not be on every plan
+        with scratch_dir() as s:
+            src, out = os.path.join(s, "claims.json"), os.path.join(s, "verdicts.json")
+            write_json(src, claims)
+            prompt = (f"Follow the rules in {SKILL_MD}, for facts and references only. Do not ask questions. {src} lists errors that other "
+                      "checkers say they found in an exam paper. Many such claims are false alarms, and a false alarm costs the teacher "
+                      "time, so decide each one yourself.\n"
+                      "For each claim: solve the question on your own first. Then argue for the paper as written, as its author would. Then "
+                      f"look the point up in the NCERT text in {REFS}/ncert/ and test every option.\n"
+                      '"real": the claim holds, and you can point to the NCERT line or a standard fact that proves it. '
+                      '"false": the paper is right, or the point does not change the answer or mislead a student. '
+                      '"arguable": good sources differ, or it depends on how the question is read.\n'
+                      f'Save only a JSON list to {out}, one entry for every id: [{{"id": 0, "verdict": "real|false|arguable", "right": "B", '
+                      '"why": "one short sentence", "source": "NCERT XI Ch 8, Mitochondria"}]. Reply with one line.')
+            run_claude(job, prompt, s, "judge", model)
+            try:
+                said = {int(v["id"]): v for v in read_json(out) if v.get("verdict") in ("real", "false", "arguable")}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                said = None
+        if said:
+            break
+    if not said:
+        return None
+    keep, cleared = [r for r in rows if r not in big], []
+    for i, r in enumerate(big):
+        v = said.get(i)
+        if not v:
+            r["status"], r["note"] = "Check", "not judged"
+        elif v["verdict"] == "false":
+            r["why"] = v.get("why", "")
+            cleared.append(r)
+            continue
+        else:
+            r["status"], r["note"] = ("Confirmed", "") if v["verdict"] == "real" else ("Check", "arguable")
+            r["fix"] = f"{r.get('fix') or ''} ({v['why']})" if v.get("why") else r.get("fix")
+            r["source"] = v.get("source") or r.get("source")
+            if r.get("type") == "key" and v.get("right"):
+                r["right"] = v["right"]
+        keep.append(r)
+    return keep, cleared
+
+
+def video_prompt(folder, ppath, out):
+    return (f"Follow the rules in {SKILL_MD}, for facts and references only. Do not ask questions. {ppath} is an exam paper (\"no\" is the "
+            f"question number). A video explains its solutions: {folder}/transcript.txt has what is said with times (made by a computer, so science "
+            f"words may be misspelt), and {folder}/frames/ has pictures of the board, named by time.\n"
+            "Solve each question yourself first. Then find it in the video and compare the video's answer and its reasoning with NCERT "
+            f"in {REFS}/ncert/. Look at a picture only when the words are not enough. The video can be wrong, and so can the key: neither one is proof.\n"
+            "Report a question only when the video's answer is wrong, its explanation teaches a wrong concept, or it disagrees with the key. "
+            "Never report accent, slips of the tongue, transcript mistakes or style.\n"
+            f'Save only a JSON list to {out}: [{{"q": "7", "type": "video", "problem": "At 12:40 the video says C, but ...", "fix": "...", '
+            '"source": "NCERT XI Ch 8", "right": "B", "sure": true}]. Save [] if the video is fine. Reply with one line.')
+
+
+def major_only(d):
+    return not d.get("full")
+
+
+def chunk_prompt(src, cpath, out, allq, notes="", major=False):
     return (f"Follow the rules in {SKILL_MD}, section 6 'Proofread mode'. Do not ask questions.\n\n"
             f"{cpath} holds some questions copied from her paper (field \"no\" is her question number). The original "
             f"is: {src[:300]}. Check ONLY these questions, against NCERT 2026-27 and references/ (read the matching "
@@ -735,7 +806,7 @@ def chunk_prompt(src, cpath, out, allq, notes=""):
             "her key; check every option for a second correct answer; check facts, numbers, scientific names and "
             "italics, units, wording (missing bold NOT/INCORRECT, double negatives, giveaways) and format. "
             "If a spelling or italics problem might be a copying slip, confirm it in the original before reporting.\n"
-            f"The other questions in the paper (to catch repeats): {allq[:6000]}\n\n{her_instructions(notes)}"
+            f"The other questions in the paper (to catch repeats): {allq[:6000]}\n\n{her_instructions(notes)}{MAJOR if major else ''}"
             f'Save only a JSON list to {out}: [{{"q": "12", "type": "key|fact|spelling|language|format|repeat", '
             '"problem": "...", "fix": "...", "source": "NCERT XI Ch 8", "right": "C", "sure": true}]. '
             '"right" only for key problems (the correct answer). "sure": false when you are not certain. '
@@ -752,7 +823,7 @@ def proofread(jid, d):
     job = JOBS[jid]
     path = d.get("path")
     text = "" if path else d["text"][:60000]
-    notes = d.get("notes") or ""
+    notes, major = d.get("notes") or "", major_only(d)
     report = os.path.join(OUT, f"proofread-{time.strftime('%Y-%m-%d-%H%M%S')}.md")
 
     # 1. exact copy of her paper as JSON
@@ -769,7 +840,7 @@ def proofread(jid, d):
             qs = None
     if not qs:
         job["parts"][0]["status"] = "failed"
-        return proofread_single(job, path, text, report, notes)
+        return proofread_single(job, path, text, report, notes, major)
     job["parts"][0]["status"] = "done"
     for i, q in enumerate(qs, 1):
         q["no"] = str(q.get("no") or i)
@@ -780,14 +851,14 @@ def proofread(jid, d):
     for w in load_render().check(paper):
         if "difficulty" in w or "no solution" in w:
             continue
-        if major_only(notes) and re.search(r"same question as|spread the answers|options, expected", w):
+        if major and re.search(r"same question as|spread the answers|options, expected", w):
             continue
         auto.append(re.sub(r"^Q(\d+)", lambda m: "Q" + nos[int(m.group(1)) - 1] if int(m.group(1)) <= len(nos) else m.group(0), w))
     import difflib
     texts = [" ".join(str(q.get("q", "")).lower().split()) for q in qs]
     for b in range(len(qs)):
         for a in range(b):
-            if not major_only(notes) and len(texts[b]) > 40 and texts[a] != texts[b] and difflib.SequenceMatcher(None, texts[a], texts[b]).ratio() > 0.9:
+            if not major and len(texts[b]) > 40 and texts[a] != texts[b] and difflib.SequenceMatcher(None, texts[a], texts[b]).ratio() > 0.9:
                 auto.append(f"Q{nos[b]}: nearly the same question as Q{nos[a]}")
                 break
 
@@ -797,7 +868,8 @@ def proofread(jid, d):
     allq = " | ".join(f"Q{q['no']}: {str(q.get('q', ''))[:80]}" for q in qs)
     job["stage"] = f"Proofreading {len(qs)} questions in {len(chunks)} parts, and solving the paper blind"
     job["parts"] += [{"label": f"Proofreader Q{c[0]['no']}-Q{c[-1]['no']}", "status": "writing"} for c in chunks]
-    job["parts"].append({"label": "Blind solver", "status": "writing"})
+    bpart = {"label": "Blind solver", "status": "writing"}
+    job["parts"].append(bpart)
     keys, blind = {}, json.loads(json.dumps(paper))
     for s_ in blind["sections"]:
         for q in s_["questions"]:
@@ -816,7 +888,7 @@ def proofread(jid, d):
         with scratch_dir() as s:
             cpath, out = os.path.join(s, f"chunk{i}.json"), os.path.join(s, f"rows{i}.json")
             write_json(cpath, c)
-            r, _ = run_claude(job, chunk_prompt(paper_source(path, text, s), cpath, out, allq, notes), s, f"proof{i + 1}")
+            r, _ = run_claude(job, chunk_prompt(paper_source(path, text, s), cpath, out, allq, notes, major), s, f"proof{i + 1}")
             keep(i, out)
         job["parts"][i + 1]["status"] = "done" if r == 0 and i in found else "failed"
 
@@ -827,8 +899,27 @@ def proofread(jid, d):
             r, _ = run_claude(job, blind_prompt(f'The paper is {bpath}; use each question\'s "no" as its number.', bans),
                               s, "blind")
             keep("blind", bans)
-        job["parts"][-1]["status"] = "done" if r == 0 and "blind" in found else "failed"
+        bpart["status"] = "done" if r == 0 and "blind" in found else "failed"
+
+    vpart = {"label": "Video solution", "status": "writing"}
+
+    def watch():
+        with scratch_dir() as s:
+            try:
+                video.prepare(d["video"], s)
+            except video.Problem as e:
+                found["video problem"] = str(e)
+                vpart["status"] = "failed"
+                return
+            ppath, out = os.path.join(s, "paper.json"), os.path.join(s, "video-rows.json")
+            write_json(ppath, paper)
+            r, _ = run_claude(job, video_prompt(s, ppath, out), s, "video")
+            keep("video", out)
+        vpart["status"] = "done" if r == 0 and isinstance(found.get("video"), list) else "failed"
     ts = [threading.Thread(target=chunk, args=(i, c)) for i, c in enumerate(chunks)] + [threading.Thread(target=solve)]
+    if d.get("video"):
+        job["parts"].append(vpart)
+        ts.append(threading.Thread(target=watch))
     for t in ts:
         t.start()
     for t in ts:
@@ -841,6 +932,10 @@ def proofread(jid, d):
             rows += [r for r in found[i] if isinstance(r, dict)]
         else:
             missing.append(f"Q{c[0]['no']}-Q{c[-1]['no']}")
+    if isinstance(found.get("video"), list):
+        rows += [dict(r, type="video") for r in found["video"] if isinstance(r, dict)]
+    if major:
+        rows = [r for r in rows if r.get("type") in ("key", "fact", "video")]
     mine = {str(k): v for k, v in found["blind"].items()} if isinstance(found.get("blind"), dict) else None
     keyrows = {}
     for r in rows:
@@ -859,6 +954,14 @@ def proofread(jid, d):
             if qn not in keyrows:
                 rows.append({"q": qn, "type": "key", "status": "Check", "problem": f"Her key is {k}; an independent solve got {m}",
                              "fix": "Re-solve this one by hand", "source": "", "note": "blind solve only"})
+    cleared = []
+    if any(r.get("type") in ("key", "fact", "video") for r in rows):
+        job["stage"] = "Deciding which of the reported errors are real"
+        job["parts"].append({"label": "Final decision", "status": "writing"})
+        done = judge(job, rows, qs)
+        job["parts"][-1]["status"] = "done" if done else "failed"
+        if done:
+            rows, cleared = done
     order = {n: i for i, n in enumerate(nos)}
     rows.sort(key=lambda r: ({"Confirmed": 0, "Error": 1, "Check": 2}.get(r["status"], 3),
                              TYPE_RANK.get(r.get("type"), 9), order.get(r["q"], 999)))
@@ -866,8 +969,9 @@ def proofread(jid, d):
                    if r["status"] == "Confirmed" and r.get("type") in ("key", "fact"))
     cell = lambda x: str(x or "").replace("|", "/").replace("\n", " ")
     md = [f"# Proofread report: {os.path.basename(path) if path else 'pasted paper'}", "",
-          f"{len(qs)} questions read. Each was checked by a proofreader, and every key was also solved blind by a "
-          "second Claude. **Confirmed** = both agree it is wrong. **Check** = not certain, look yourself.", "",
+          f"{len(qs)} questions read. Each was checked by a proofreader and solved again without the key. A "
+          "final reader then tried to defend the paper on every reported error. **Confirmed** = the error is real. **Check** = arguable, "
+          "your decision.", "",
           "| Q no. | Status | Type | Problem | Suggested fix | Source |", "|---|---|---|---|---|---|"]
     md += [f"| {cell(r['q'])} | {r['status']}{' (' + r['note'] + ')' if r.get('note') else ''} | {cell(r.get('type'))} | "
            f"{cell(r.get('problem'))} | {cell(r.get('fix'))}{'. Right answer: ' + cell(r['right']) if r.get('right') else ''} | "
@@ -881,6 +985,10 @@ def proofread(jid, d):
         cnt[r.get("type", "other")] = cnt.get(r.get("type", "other"), 0) + 1
     md += ["", "**Count:** " + (", ".join(f"{v} {k}" for k, v in sorted(cnt.items(), key=lambda kv: TYPE_RANK.get(kv[0], 9)))
                                  or "no problems found") + f"; {len(auto)} automatic."]
+    if cleared:
+        md += ["", "**Looked at and found fine:**", ""] + [f"- Q{cell(r['q'])}: {cell(r.get('why'))}" for r in cleared]
+    if found.get("video problem"):
+        md.append(f"\n**The video was not checked:** {found['video problem']}")
     if missing:
         md.append(f"\n**Not checked (a part failed):** {', '.join(missing)}. Run the proofread again for these.")
     if mine is None:
@@ -888,19 +996,19 @@ def proofread(jid, d):
     res = "\n".join(md)
     with open(report, "w", encoding="utf-8") as f:
         f.write(res)
-    ok = not missing and mine is not None
+    ok = not missing and mine is not None and vpart["status"] != "failed" and job["parts"][-1]["status"] != "failed"
     job.update(result=res, files=[os.path.basename(report)], status="done",
                stage="Done" if ok else "Done, but some parts failed (see report)")
 
 
-def proofread_single(job, path, text, report, notes=""):
+def proofread_single(job, path, text, report, notes="", major=False):
     """Fallback when her paper could not be copied into JSON: one full pass."""
     job["stage"] = "Proofreading (single pass)"
     job["parts"].append({"label": "Proofreader", "status": "writing"})
     with scratch_dir() as s:
         out = os.path.join(s, "report.md")
         prompt = (f"Follow the rules in {SKILL_MD}, section 'Proofread mode'. Do not ask questions. {paper_source(path, text, s)}\n\n"
-                  + her_instructions(notes) +
+                  + her_instructions(notes) + (MAJOR if major else "") +
                   "Solve every question yourself before comparing with her key, and check every option for a second correct answer. "
                   f"Reply only with the proofread table and the count line, in Markdown, and save the same report to {out}.")
         rc, res = run_claude(job, prompt, s, "proofread")
@@ -1069,6 +1177,7 @@ class H(BaseHTTPRequestHandler):
             else:
                 d.pop("path", None)  # never take a file path from the request
             d["notes"] = clean(d.get("notes", ""), 1000)
+            d["video"] = str(d.get("video") or "").strip().strip('"')[:1000]
             target = proofread
         elif self.path == "/api/revise":
             d = {"paper": paper_json(d.get("file", "")), "change": clean(d.get("change", ""), 1000)}

@@ -25,7 +25,8 @@ You get a print-ready PDF with the questions, the answer key and a short solutio
 ## What it does
 
 - **Makes papers.** Full mocks in the exam's pattern, or DPPs on the chapters you choose. Output is PDF, LaTeX for Overleaf, or both, with an optional student copy without answers.
-- **Proofreads your papers.** Give it a PDF, Word file (`.docx`), image or text. It reports wrong keys, questions with two correct answers, wrong facts, spelling and repeats. It never changes your file.
+- **Proofreads your papers.** Give it a PDF, Word file (`.docx`), image or text. It reports wrong keys, questions with two correct answers and wrong concepts, and tries to defend your paper before calling anything an error. Spelling, format and repeats are checked only if you ask. It never changes your file.
+- **Checks video solutions.** Give it the video or a link and it compares the answers and explanations with NCERT, with the time of each mistake.
 - **Draws diagrams from data.** Pedigrees, graphs, bar charts, plasmid maps and tables.
 - **Learns your taste.** Ask for a change once, and later papers start that way. Earlier questions and mistakes are not repeated.
 - **Follows your material.** Upload your own chapter and the paper is based on it.
@@ -82,12 +83,23 @@ The first time you open the app, click **Sign in to Claude** if it asks.
 | LaTeX | Make a NEST mock and give me PDF and LaTeX |
 | A full proofread | Proofread this paper (attach it) |
 | A change to a finished paper | Make the solutions shorter in that paper |
-| Only the costly mistakes | Proofread this, major errors only |
-| A check your way | Proofread this, ignore spelling and look hard at questions 5 to 10 |
+| Spelling and format too | Proofread this, full check |
+| The video solution as well | Proofread this and check its video solution (attach the paper, give the video file or link) |
+| A check your way | Proofread this and look hard at questions 5 to 10 |
 
 **In the app.** Double-click **Paper Studio** on the Desktop, set a PIN the first time, and pick the options by clicking. The **Proofread** tab has a box for your own instructions. Papers are saved in the `BioPapers` folder in your home folder.
 
 A long paper can take several minutes, because every question is written, solved again and reviewed.
+
+### Video solutions
+
+The speech and board pictures are read on your own computer; the transcript and pictures then go to Claude with the paper. On a Mac with `ffmpeg` and `whisper-cli` it uses those. Otherwise, run this once (it installs free Python packages, and the first video downloads a speech model of about 500 MB):
+
+```bash
+python3 ~/.claude/skills/paper-studio/app/cli.py video-setup
+```
+
+On Windows, ask Claude Code: "set up video checking for Paper Studio".
 
 ## It learns from you
 
@@ -111,7 +123,7 @@ Version 1.5 and older cannot update themselves: run the install line once more t
 3. **A reviewer** gets every disagreement and fixes the key or rewrites the question.
 4. **Automatic checks** look for missing keys, repeated questions or options, invalid numeric answers and answers bunched on one letter.
 
-When you proofread your own paper, a wrong key is marked **Confirmed** only if two separate checks agree. Anything less certain is marked **Check**, for you to decide.
+When you proofread your own paper, a final reader (Opus, if your plan has it) takes every reported error and tries to defend the paper against it. Errors that hold are marked **Confirmed**, arguable ones **Check**, and false alarms are listed separately as fine.
 
 This catches many mistakes, not all of them. Read every paper once before it goes to students.
 

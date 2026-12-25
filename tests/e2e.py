@@ -27,13 +27,21 @@ def reply_for(prompt):
             p = json.load(f)
         p["sections"][0]["questions"][0]["solution"] = "Short."
         return m.group(1), json.dumps(dict(p, preference="Keep solutions to two lines"), ensure_ascii=False)
+    m = re.search(r"questions\. (.+?claims\.json) lists errors.*?Save only a JSON list to (.+?\.json), one entry", prompt, re.S)
+    if m:
+        with open(m.group(1), encoding="utf-8") as f:
+            c = json.load(f)
+        return m.group(2), json.dumps([{"id": x["id"], "verdict": "false" if "false alarm" in x["claim"]["problem"] else "real",
+                                        "right": "B", "why": "Judged", "source": "NCERT XI Ch 8"} for x in c])
     m = re.search(r"Save only a JSON object to (.+?\.json), question number", prompt)
     if m:
         return m.group(1), '{"1": "B"}'
     m = re.search(r"Save only a JSON list to (.+?\.json): \[", prompt)
     if m:
         return m.group(1), json.dumps([{"q": "1", "type": "key", "problem": "wrong key", "fix": "B", "source": "NCERT",
-                                        "right": "B", "sure": True}])
+                                        "right": "B", "sure": True},
+                                       {"q": "1", "type": "fact", "problem": "false alarm here", "fix": "none", "sure": True},
+                                       {"q": "1", "type": "spelling", "problem": "tiny spelling point", "fix": "x", "sure": True}])
     m = re.search(r"((?:[A-Za-z]:\\|/)[^\n\"]*?paper\.json)", prompt)
     if m:
         return m.group(1), json.dumps({"title": "T", "sections": [{"name": "S", "questions": [
@@ -169,8 +177,25 @@ with open(report, encoding="utf-8") as f:
 print(text[:900])
 assert "Confirmed" in text, "the wrong key was not reported"
 assert MARK in text, "the instructions are not in the report"
+assert "found fine" in text and "| fact |" not in text and "tiny spelling" not in text, "false alarms or small points were reported"
 seen = [c["text"] for c in CALLS if MARK in c["text"]]
 assert seen and all("Save only a JSON list" in t for t in seen), "instructions must reach the proofreaders, and never the blind solver"
+
+# a video solution is checked too (its speech and pictures are tested apart), and a video that cannot be read does not stop the report
+def watched(src, out):
+    os.makedirs(os.path.join(out, "frames"))
+    with open(os.path.join(out, "transcript.txt"), "w") as f:
+        f.write("[00:10] the answer is C")
+
+
+prepare, app.video.prepare = app.video.prepare, watched
+job = run("/api/proofread", {"text": "1. Q", "video": "lecture.mp4"})
+assert "| video |" in job["result"] and any(p["label"] == "Video solution" for p in job["parts"]), job["result"]
+app.video.prepare = prepare
+j = json.loads(call("/api/proofread", {"text": "1. Q", "video": "missing.mp4"}))["id"]
+while json.loads(call(f"/api/job/{j}"))["status"] == "running":
+    time.sleep(1)
+assert "The video was not checked" in json.loads(call(f"/api/job/{j}"))["result"]
 
 # the background skill's command line: same engine, then a detached start and wait
 sys.modules["server"] = app

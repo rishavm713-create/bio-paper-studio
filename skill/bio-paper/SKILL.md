@@ -20,7 +20,7 @@ If `app/cli.py` exists in this skill's folder and you can run commands, do not w
 ```bash
 python3 ~/.claude/skills/paper-studio/app/cli.py generate --exam "IAT" --type Mock --level Mixed --count 15 --format pdf
 python3 ~/.claude/skills/paper-studio/app/cli.py generate --exam "NEET" --type DPP --level Hard --count 20 --chapters "Chapter one; Chapter two" --format both --student
-python3 ~/.claude/skills/paper-studio/app/cli.py proofread --file "/full/path/paper.pdf" --notes "major errors only"
+python3 ~/.claude/skills/paper-studio/app/cli.py proofread --file "/full/path/paper.pdf" --notes "look hard at Q5" --video "/full/path/or/https-link"
 python3 ~/.claude/skills/paper-studio/app/cli.py wait JOB
 python3 ~/.claude/skills/paper-studio/app/cli.py revise --file "/full/path/finished paper.pdf" --change "make the solutions shorter"
 python3 ~/.claude/skills/paper-studio/app/cli.py prefer "Keep solutions to two lines"
@@ -33,7 +33,7 @@ When the user wants a finished paper changed, use `revise`: it makes a new file,
 
 If the user asks what the app has learned, or for the learning report, run `learned` and reply with the report and its FILE path. The engine already uses what it learned: earlier questions are not repeated and earlier mistakes are avoided.
 
-When it prints `STATUS done`: for a paper, reply as in section 7 with the FILE paths. For a proofread, read the report file and reply with its table (for major errors only, keep just wrong keys, several or no correct options, and fact or concept errors). If it prints `NOT SIGNED IN` or cannot start, do the work yourself with the sections below and say in the reply that the separate second solver was not used.
+When it prints `STATUS done`: for a paper, reply as in section 7 with the FILE paths. For a proofread, read the report file and reply with its table. It reports major errors only (wrong keys, several or no correct options, wrong concepts); add `--full` only when the user asks for spelling, format or repeats. `--video` also checks a video solution. If the report says video checking needs a setup, tell the user it installs free tools and a speech model of about 500 MB, and run `cli.py video-setup` after they agree. Never add errors the final reader cleared. If it prints `NOT SIGNED IN` or cannot start, do the work yourself with the sections below and say in the reply that the separate second solver was not used.
 
 ## 1c. Without the engine
 
@@ -146,7 +146,7 @@ Check every question for:
 
 Reply with a table: Q no. | Problem | Type (key / fact / spelling / format / repeat) | Suggested fix | Source (NCERT class and chapter). Put key and fact errors first, because those are the costly ones. End with a count, for example "3 key errors, 2 fact errors, 5 spelling". If nothing is wrong in a question, don't list it. If you are not sure something is an error, mark it "Check" instead of calling it wrong.
 
-If the request says major errors only, report just wrong keys, several or no correct options, and fact or concept errors. Leave out spelling, language, format, repeats and balance unless the slip changes the answer.
+Unless the user asks for a full check, report just wrong keys, several or no correct options, and fact or concept errors. Leave out spelling, language, format, repeats and balance unless the slip changes the answer.
 
 ## 7. Reply
 

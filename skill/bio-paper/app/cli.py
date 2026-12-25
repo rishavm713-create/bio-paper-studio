@@ -3,7 +3,9 @@
 
     cli.py generate --exam IAT --type Mock --level Mixed [--count 15] [--chapters "A; B"] [--format pdf|tex|both]
                     [--student] [--notes "..."] [--source chapter.pdf]
-    cli.py proofread --file paper.pdf [--notes "major errors only"]
+    cli.py proofread --file paper.pdf [--notes "..."] [--full] [--video FILE_OR_LINK]
+                         reports major errors only; --full adds spelling, format and repeats
+    cli.py video-setup   installs what video checking needs, once
     cli.py revise --file PAPER.pdf --change "..."   changes a finished paper into a new file and learns the taste behind it
     cli.py prefer "..."  remembers one general rule for every later paper
     cli.py learned       saves and prints the report of what the app has learned from earlier papers
@@ -125,6 +127,9 @@ def main():
     r = sub.add_parser("proofread")
     r.add_argument("--file", required=True)
     r.add_argument("--notes", default="")
+    r.add_argument("--full", action="store_true")
+    r.add_argument("--video", default="")
+    sub.add_parser("video-setup")
     v = sub.add_parser("revise")
     v.add_argument("--file", required=True)
     v.add_argument("--change", required=True)
@@ -136,6 +141,8 @@ def main():
     for folder in (app.OUT, app.MY_STYLE, app.INBOX):
         os.makedirs(folder, exist_ok=True)
 
+    if a.cmd == "video-setup":
+        sys.exit(app.video.setup())
     if a.cmd == "prefer":
         print("Remembered" if app.save_pref(a.text) else "Already known")
         return
@@ -170,7 +177,7 @@ def main():
             sys.exit(str(e))
 
     if a.cmd == "proofread":
-        return start("proofread", {"path": upload(a.file), "notes": app.clean(a.notes, 1000)})
+        return start("proofread", {"path": upload(a.file), "notes": app.clean(a.notes, 1000), "full": a.full, "video": a.video})
     count = a.count or (sum(x[3] for x in app.EXAMS[a.exam]["layout"]) if a.type == "Mock" else 15)
     if not 1 <= count <= 200:
         sys.exit("questions must be 1 to 200")

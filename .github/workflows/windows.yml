@@ -66,6 +66,22 @@ jobs:
           if ($n -ne 1) { throw "second copy started" }
       - name: Make a mock (PDF, LaTeX, student copy) and proofread a Word file
         run: python tests\e2e.py "$env:USERPROFILE\.claude\skills\paper-studio"
+      - name: Read a video solution (speech and board pictures)
+        if: matrix.python == 'python-only'
+        env:
+          BIO_WHISPER_SIZE: tiny.en
+        run: |
+          $cli = "$env:USERPROFILE\.claude\skills\paper-studio\app\cli.py"
+          python $cli video-setup
+          if ($LASTEXITCODE -ne 0) { throw "setup failed" }
+          Add-Type -AssemblyName System.Speech
+          $v = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $v.SetOutputToWaveFile("$pwd\say.wav"); $v.Speak("Question seven. The answer is option B, because the site is the mitochondria."); $v.Dispose()
+          python tests\make_clip.py say.wav clip.mp4
+          python (Join-Path (Split-Path $cli) "video.py") clip.mp4 seen
+          Get-Content seen\transcript.txt
+          "pictures: " + @(Get-ChildItem seen\frames).Count
+          if (-not (Select-String -Path seen\transcript.txt -Pattern "question" -Quiet) -or @(Get-ChildItem seen\frames).Count -lt 2) { throw "video was not read" }
       - name: NCERT and past-paper downloads
         run: |
           $s = "$env:USERPROFILE\.claude\skills\paper-studio\references"

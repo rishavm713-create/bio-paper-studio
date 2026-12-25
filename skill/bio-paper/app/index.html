@@ -48,7 +48,7 @@ h2{font-size:16px;line-height:24px;font-weight:600;margin:0}
 .step input{width:80px;height:40px;text-align:center;font-size:16px}
 .sq{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center}
 .sq:hover,.btn:hover{border-color:var(--strong)}
-input[type=number],input[type=search],textarea,.pin{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+input[type=number],input[type=search],input[type=text],textarea,.pin{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{display:none}
 textarea{display:block;width:100%;min-height:80px;resize:vertical}
 ::placeholder{color:var(--mute);opacity:1}
@@ -159,12 +159,14 @@ tr.sure td:nth-child(2){color:var(--red);font-weight:500}tr.sure td:first-child{
 <section id="proof" class="hide"><h1>Proofread a paper</h1><div class="cols"><div>
  <div class="rowx"><div>Paper</div><div><button class="drop big" id="drop"><b>Drop the paper here, or click to choose</b><span>PDF, Word, photo or text, with the answer key</span></button><input type="file" id="file" class="hide" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tex,.json">
   <label class="hint" for="paste" style="display:block;margin:16px 0 8px">Or paste the questions, options and answer key</label><textarea id="paste" style="min-height:120px"></textarea></div></div>
- <div class="rowx"><label for="proofNotes">Instructions</label><div><div class="quick" id="quick"></div><textarea id="proofNotes" maxlength="1000" placeholder="Look hard at questions 5 to 10"></textarea><p class="hint">Wrong keys and questions with several correct answers are always reported<span id="proofH" class="hide">. Filled in from your last two checks</span></p></div></div>
+ <div class="rowx"><label for="proofNotes">Instructions</label><div><div class="quick" id="quick"></div><textarea id="proofNotes" maxlength="1000" placeholder="Look hard at questions 5 to 10"></textarea><p class="hint hide" id="proofH">Filled in from your last two checks</p>
+  <label class="check"><input type="checkbox" id="full"><span class="bub"></span>Also check spelling, format and repeats</label></div></div>
+ <div class="rowx"><label for="video">Video solution</label><div><input type="text" id="video" style="width:100%;height:40px" placeholder="Paste a link, or the path of a video file"><p class="hint">Optional. The video is checked against NCERT too, with the time of each mistake</p></div></div>
 </div><aside><div class="sheet ex" aria-label="Example of a finding"><p style="color:#5d6467;margin-bottom:12px">Example of a finding</p>
  <p><b>7.</b> Which cell organelle is the site of aerobic respiration?</p><div class="o"><span>(A) Ribosome</span><span>(B) Mitochondrion</span><span>(C) Lysosome</span><span>(D) Golgi body</span></div>
  <div class="key"><span>Key: <span class="ring">C</span></span><span class="pen">B is correct</span></div>
- <p style="border-top:1px solid rgba(27,29,30,.2);padding-top:12px">Confirmed: the proofreader and a separate solver both reached B. NCERT XI, Cell: The Unit of Life</p></div>
- <button class="go" id="goProof" disabled>Proofread</button><p class="hint">You get a report. Your paper is never changed</p></aside></div></section>
+ <p style="border-top:1px solid rgba(27,29,30,.2);padding-top:12px">Confirmed: solved again without the key, and the key could not be defended. NCERT XI, Cell: The Unit of Life</p></div>
+ <button class="go" id="goProof" disabled>Proofread</button><p class="hint">Wrong keys, several correct answers and wrong concepts. Your paper is never changed</p></aside></div></section>
 
 <section class="list"><div class="phead"><h2>Your papers</h2><span>Saved in the BioPapers folder</span></div><div id="papers"><p class="hint">Finished papers and reports appear here</p></div></section>
 <section class="list" id="learned"><div class="phead"><h2>What it has learned from you</h2><button class="link" id="mkReport">Get the report</button></div>
@@ -208,12 +210,12 @@ $("count").oninput=e=>{S.count=Math.max(1,Math.min(200,+e.target.value||1));draw
 $("minus").onclick=()=>{S.count=Math.max(1,S.count-5);draw()};$("plus").onclick=()=>{S.count=Math.min(200,S.count+5);draw()};
 $("reset").onclick=()=>{S.count=normal();draw()};$("find").oninput=chapters;$("clear").onclick=()=>{S.chapters=[];draw()};$("paste").oninput=()=>$("goProof").disabled=BUSY||!(FILE||$("paste").value.trim());
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));show("make",b.dataset.tab==="make");show("proof",b.dataset.tab==="proof")});
-["Major errors only","Ignore spelling","Check facts against NCERT"].forEach(t=>{const x=document.createElement("button");x.className="btn";x.textContent=t;x.onclick=()=>{const n=$("proofNotes"),v=n.value.trim();if(!v.toLowerCase().includes(t.toLowerCase()))n.value=v?v.replace(/[.,;]$/,"")+", "+t.toLowerCase():t;n.focus()};$("quick").appendChild(x)});
+["Look hard at assertion-reason","Test every option","The key may have several mistakes"].forEach(t=>{const x=document.createElement("button");x.className="btn";x.textContent=t;x.onclick=()=>{const n=$("proofNotes"),v=n.value.trim();if(!v.toLowerCase().includes(t.toLowerCase()))n.value=v?v.replace(/[.,;]$/,"")+", "+t.toLowerCase():t;n.focus()};$("quick").appendChild(x)});
 function picker(d,i,done){const el=$(d),inp=$(i);const take=f=>{if(!f)return;const r=new FileReader();r.onload=()=>{el.classList.add("has");el.innerHTML=`<b>${esc(f.name)}</b><span>Click to choose another file</span>`;done(f.name,r.result);draw()};r.readAsDataURL(f)};
  el.onclick=()=>inp.click();inp.onchange=e=>take(e.target.files[0]);el.ondragover=e=>{e.preventDefault();el.classList.add("over")};el.ondragleave=()=>el.classList.remove("over");el.ondrop=e=>{e.preventDefault();el.classList.remove("over");take(e.dataTransfer.files[0])}}
 picker("drop","file",(n,d)=>FILE={filename:n,filedata:d});picker("srcDrop","srcFile",(n,d)=>SRC={sourcename:n,sourcedata:d});
 $("goMake").onclick=()=>start("/api/generate",{...S,...(SRC||{}),student:$("student").checked,notes:$("notes").value},`Making your ${S.exam} ${S.type==="Mock"?"mock test":"DPP"}`);
-$("goProof").onclick=()=>start("/api/proofread",{...(FILE||{text:$("paste").value}),notes:$("proofNotes").value},"Proofreading your paper");
+$("goProof").onclick=()=>start("/api/proofread",{...(FILE||{text:$("paste").value}),notes:$("proofNotes").value,full:$("full").checked,video:$("video").value},"Proofreading your paper");
 
 async function start(url,body,title){BUSY=true;draw();show("prog",true);["signBox","act","fb"].forEach(i=>show(i,false));["parts","files","report","msg","clock"].forEach(i=>$(i).innerHTML="");$("progTitle").textContent=title;$("prog").scrollIntoView({block:"center"});
  let r,j;try{r=await post(url,body);j=await r.json()}catch(e){return fail("The app is not running. Open Paper Studio from the Desktop again")}
@@ -232,7 +234,7 @@ async function poll(id){let j;try{const r=await fetch("/api/job/"+id);if(!r.ok)t
  $("parts").innerHTML=j.parts.map(p=>`<div class="pt ${esc(p.status)}"><i></i>${esc(p.label)}<em>${WORD[p.status]||esc(p.status)}</em></div>`).join("");show("act",j.log.length);$("log").textContent=j.log.slice(-30).join("\n");$("log").scrollTop=1e9;
  if(j.status==="running"){$("progTitle").textContent=j.stage;return setTimeout(()=>poll(id),2500)}
  BUSY=false;draw();const ok=j.status==="done",proof=j.kind==="proofread";$("progTitle").textContent=!ok?"That did not work":j.stage!=="Done"?j.stage:proof?"Your report is ready":j.kind==="revise"?"Your changed paper is ready":"Your paper is ready";
- $("files").innerHTML=j.files.map((f,i)=>`<a class="btn${i?"":" main"}" href="/files/${encodeURIComponent(f)}" target="_blank">${label(f)}</a>`).join("");$("report").innerHTML=proof||!ok||j.kind==="revise"?md(j.result):"";show("fb",ok);LAST=proof?"":j.files[0]||"";show("fbGo",!!LAST);$("fbSave").textContent=LAST?"Only remember it":"Remember it";$("fbT").placeholder=LAST?"Shorter solutions, more assertion-reason, replace question 4":"Do not report spelling, always give the NCERT page";$("fbL").textContent=LAST?"Want anything changed?":"What should it do differently next time?";$("fbM").textContent=LAST?"It makes the change and remembers your taste, so the next paper starts that way":"";refresh()}
+ $("files").innerHTML=j.files.map((f,i)=>`<a class="btn${i?"":" main"}" href="/files/${encodeURIComponent(f)}" target="_blank">${label(f)}</a>`).join("");$("report").innerHTML=proof||!ok||j.kind==="revise"?md(j.result):"";show("fb",ok);LAST=proof?"":j.files[0]||"";show("fbGo",!!LAST);$("fbSave").textContent=LAST?"Only remember it":"Remember it";$("fbT").placeholder=LAST?"Shorter solutions, more assertion-reason, replace question 4":"Always give the NCERT page";$("fbL").textContent=LAST?"Want anything changed?":"What should it do differently next time?";$("fbM").textContent=LAST?"It makes the change and remembers your taste, so the next paper starts that way":"";refresh()}
 function label(f){const e=f.split(".").pop(),st=f.includes("-student");return e==="pdf"?(st?"Student copy":"Open PDF"):e==="tex"?(st?"Student LaTeX":"LaTeX"):e==="md"?"Open report":e.toUpperCase()}
 function md(t){let h="",tb=[];const flush=()=>{if(!tb.length)return;h+='<div class="tw"><table>'+tb.filter(r=>!/^\|?\s*:?-{3,}/.test(r)).map((r,i)=>`<tr${/\|\s*Confirmed/.test(r)?' class="sure"':""}>`+r.replace(/^\||\|$/g,"").split("|").map(c=>i?`<td>${c.trim()}</td>`:`<th>${c.trim()}</th>`).join("")+"</tr>").join("")+"</table></div>";tb=[]};
  esc(t||"").split("\n").forEach(l=>{if(l.trim().startsWith("|"))tb.push(l.trim());else{flush();if(l.trim()&&!/^(FILE:|# )/.test(l))h+=`<p>${l.replace(/^- /,"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>`}});flush();return h}
