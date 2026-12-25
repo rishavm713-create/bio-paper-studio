@@ -182,7 +182,9 @@ print(text[:900])
 assert "Confirmed" in text, "the wrong key was not reported"
 assert MARK in text, "the instructions are not in the report"
 assert "| B | A ✗ |" in text and "Change the key to B" in text, text
-assert "Q2 (NCERT XI Ch 10)" in text and "does not cover it:** Q3" in text, text
+# with the NCERT text installed, a claim that quotes no line from it must not pass as proof
+has_ncert = any(f.endswith(".md") for f in os.listdir(os.path.join(app.REFS, "ncert"))) if os.path.isdir(os.path.join(app.REFS, "ncert")) else False
+assert ("check missing, look at these yourself:** Q2" if has_ncert else "Q2 (NCERT XI Ch 10)") in text and "does not cover it:** Q3" in text, text
 assert "found fine" in text and text.count("false alarm") == 0 and "tiny spelling" not in text, "false alarms or small points were reported"
 seen = [c["text"] for c in CALLS if MARK in c["text"]]
 assert seen and all("Save only a JSON list" in t for t in seen), "instructions must reach the proofreaders, and never the blind solver"

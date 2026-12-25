@@ -1033,7 +1033,7 @@ def proofread(jid, d):
     mark = lambda r: "" if not keys.get(r["q"]) or not said(r) else " ✓" if norm_ans(keys[r["q"]]) == norm_ans(said(r)) else " ✗"
     md += [f"| {cell(r['q'])} | {r['status']}{' (' + r['note'] + ')' if r.get('note') else ''} | "
            f"{'Video: ' if r.get('type') == 'video' else ''}{cell(r.get('problem'))} | {cell(r.get('ncert') or r.get('why'))} | {cell(r.get('fix'))} | "
-           f"{cell(said(r))} | {cell(keys.get(r['q'], 'none given'))}{mark(r)} | {where(r)} |" for r in rows]
+           f"{cell(said(r)) or 'Your call'} | {cell(keys.get(r['q'], 'none given'))}{mark(r)} | {where(r)} |" for r in rows]
     bad = {r["q"] for r in rows}
     fine = [n for n in nos if n not in bad]
     if fine and not missing:
