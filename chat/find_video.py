@@ -54,6 +54,7 @@ def one(args):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a Windows window cannot print every symbol
     cmd, env = tool()
     with ThreadPoolExecutor(6) as ex:
         print("\n".join(ex.map(one, [(cmd, env, t) for t in sys.argv[1:9]])))

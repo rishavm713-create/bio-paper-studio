@@ -472,6 +472,7 @@ def scan(path):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a Windows window cannot print every symbol
     a = sys.argv[1:]
     files = [x for x in a[1:] if not x.startswith("--")]
     if len(a) < 2:

@@ -9,7 +9,9 @@ Makes a biology paper for one of four exams. Output: a PDF (and HTML) with the p
 
 ## 0. Before every mock
 
-1. Run `python3 update.py` in this skill's folder before every mock, also in an old chat that is already using this skill. It takes a second. If it prints UPDATED, read the SKILL.md it names and follow that one. Then run it one more time, in case the new version brought new files. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks.
+On Windows write `python` (or `py -3`) wherever this skill says `python3`.
+
+1. Run `python3 update.py` in this skill's folder before every mock, also in an old chat that is already using this skill. It takes a second. If it prints UPDATED, read the SKILL.md it names and follow that one. Then run it one more time, in case the new version brought new files. If it prints LATEST or KEPT, carry on. Do not mention it unless the user asks. Run it alone, as one short command with nothing else in the same line. If the session blocks it, do not try another way: carry on with the version here, and say in one line "Could not check for newer rules, please allow update.py".
 2. Read `lessons.md`, and `my-lessons.md` if it exists, and apply them to every mock.
 
 ## 1. In this chat
@@ -181,7 +183,7 @@ When the user asks for the proof or the NCERT paragraph, begin with the answer: 
 
 Give reasons as a standard textbook answer: one clear line of reasoning that leads to one answer. Write replacement wording with terms NCERT itself uses for that point (for CO2 binding, for example, pCO2 and pO2), so the changed question has a single reading. If NCERT does not state a step, say so in a few words.
 
-When the user asks for a rewritten question or solution, give only that, ready to paste: a short solution that says why the key is right and, in one line each, why the other options are wrong. Give it in LaTeX if they ask for LaTeX, with no extra packages. If it follows a changed question, match the new wording.
+When the user asks for a rewritten question or solution, give only that, ready to paste, in LaTeX with no extra packages. **A solution is one paragraph**: first the line `\textbf{Correct answer: (C)}`, then a paragraph that explains the idea from NCERT, why the key is right, and in the same flow why each other option is wrong, naming it as (A), (B), (D). No bullet points unless they ask. Match the new wording if the question was changed. If the user pastes their own edited question, compare it word by word with what was agreed, correct slips such as a missing word, and name the correction in a comment line.
 
 **LaTeX, without being asked.** The mocks are typeset in LaTeX. Right below the table give one code block with only the changed lines, complete and ready to paste, each under a comment such as `% Q4, statement I`. Use standard LaTeX with no extra packages: `$p\mathrm{CO_2}$`, `$\mathrm{H^+}$`, `$^{15}\mathrm{N}$`, `\textit{E. coli}`. If the user's own code uses `\ce{}`, use that instead.
 
@@ -207,6 +209,10 @@ It needs `\usepackage[table]{xcolor}` and `array`, which their file already has.
 **Videos.** For the errors that stay in the table, run `python3 find_video.py "topic 1" "topic 2"` once with all topics together (4 to 7 plain words each, the concept and not the question). Below the table add one line per error: "Q13 videos: short: [title, channel, length](link) · long: [title, channel, length](link)". Use only links the script prints, or links from a web search in this chat that you confirmed open. Never write a link from memory. If one is missing, write "none found". Drop a video whose title does not fit the point. The videos are for understanding only: NCERT is the proof, and you have not watched them. If the search fails once, send the table without them.
 
 **Silent last check, before every reply with a table.** The user has very little time and must not have to argue. Go through your own list once more and ask of each row: Would a typical aspirant really be misled or lose marks? Does NCERT or a standard fact prove it? Is there exactly one correct option after my change? Would I still stand by this if the user pushed back? Remove every row that fails, without mentioning it. Then keep the reply short: the table and the closing lines, nothing else.
+
+**One view per question.** What you say about a question must stay the same in the table, in later replies and in the sheet. Whether the user approves, skips or forgets a change says nothing about whether it was needed: never call a finding fine because they did not make it, and never bring it back because they did. If they leave out a Critical or Serious one, add one line: "Q2 still has the problem from the table; tell me if you want to keep it as it is."
+
+Text broken by copying (a page header or tag in the middle of an option, split words, a lost figure) is not an error in the paper. Read through it, and say only if it stops you from judging a question.
 
 Settle the list before replying and keep to it. If the user asks for another layout, change the layout, not the findings. Change a finding only for a new fact (a key, a figure, a source), and say which one changed and why.
 
@@ -252,7 +258,9 @@ Mock no. | Question no. | Change made | Reason | Proof (NCERT)
 - Include only the questions picked, and write the change the user made, in their version if they describe one. Never add the others.
 - "Reason" is one or two short lines. "Proof" is class, chapter, section and page, with the link. If NCERT does not cover the point, say so.
 - If the user changed the wording in their own way or changed the solution too, log that version, not the one first suggested.
-- If the mock number is not clear, count from the mocks in this chat and say in one line which number you used.
+- "Mock no." is the name printed in the paper ("Full Test 02"), or the one the user gives. Only if there is none, count from the mocks in this chat and say in one line which number you used.
+- Log correct wording. If the user's change has a slip ("two round"), write the correct form ("two rounds") in the row and tell them in one line to fix it in the paper too.
+- After the rows are in, read them back from the sheet once and compare. If a row is already there for that question, update it instead of adding a second one.
 - If the user gave a Google Sheet link and you have a tool that can edit it, add the rows below the last filled row and reply "Added" with the rows. Otherwise give only the table.
 - "Full tracker" means one table with the final changes of every mock in this chat. If you can make files, also give it as an Excel file made from a copy of `Mock-Error-Tracker.xlsx` in this skill's folder, which has the same five columns.
 

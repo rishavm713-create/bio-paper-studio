@@ -2,7 +2,7 @@
 
 ncert-pages.json holds only numbers (where each page starts, counted in letters and digits), no NCERT text.
 """
-import glob, json, os, re
+import glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _books = {}
@@ -90,6 +90,6 @@ def find(refs, source, line):
 
 
 if __name__ == "__main__":
-    import sys
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a Windows window cannot print every symbol
     spot = find(os.path.join(HERE, "references"), sys.argv[1], sys.argv[2])
     print(f"{spot['where']}\n{spot['url']}" if spot else "That line is not in the NCERT text here.")

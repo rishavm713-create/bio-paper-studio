@@ -1,0 +1,19 @@
+name: Chat tools
+on:
+  push:
+    paths: ["chat/**", "tests/chat_tools.py", ".github/workflows/chat.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tools:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tests/chat_tools.py
+        shell: bash   # Git Bash, what Claude Code uses on Windows

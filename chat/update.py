@@ -55,4 +55,5 @@ def update(folder=HERE):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a Windows window cannot print every symbol
     print(update())
