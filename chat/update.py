@@ -34,7 +34,11 @@ def update(folder=HERE):
             return f"KEPT version {have}: the new files did not arrive complete"
         if not os.access(folder, os.W_OK):  # an uploaded skill can be read-only
             copy = os.path.expanduser("~/paper-studio-latest")
-            shutil.copytree(folder, copy, dirs_exist_ok=True)
+            if version(copy) >= int(new["version"]):
+                return f"UPDATED to version {version(copy)}. Read {os.path.join(copy, 'SKILL.md')} again and follow it."
+            shutil.copytree(folder, copy, dirs_exist_ok=True, copy_function=shutil.copyfile)
+            for d, _, _ in os.walk(copy):
+                os.chmod(d, 0o755)
             folder = copy
         for n, d in files.items():
             with open(os.path.join(folder, n + ".new"), "wb") as f:
